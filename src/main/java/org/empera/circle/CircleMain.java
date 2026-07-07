@@ -1,17 +1,72 @@
 package org.empera.circle;
 
 import org.bukkit.plugin.java.JavaPlugin;
+import org.empera.circle.arena.ArenaManager;
+import org.empera.circle.barrel.BarrelSpawner;
+import org.empera.circle.command.ArenaCommands;
+import org.empera.circle.command.BarrelCommands;
+import org.empera.circle.command.CircleCommand;
+import org.empera.circle.command.MatchCommands;
+import org.empera.circle.command.TeamCommands;
+import org.empera.circle.config.ConfigManager;
+import org.empera.circle.game.GameManager;
+import org.empera.circle.listener.ColorDeathListener;
+import org.empera.circle.listener.PlayerConnectionListener;
+import org.empera.circle.scoreboard.CircleScoreboard;
+import org.empera.circle.team.TeamColorRegistry;
+import org.empera.circle.team.TeamManager;
 
 public final class CircleMain extends JavaPlugin {
 
+    private BarrelSpawner barrelSpawner;
+    private CircleScoreboard scoreboard;
+
     @Override
     public void onEnable() {
-        // Plugin startup logic
+        ConfigManager configManager = new ConfigManager(this);
+        configManager.loadAll();
 
+        TeamManager teamManager = new TeamManager(configManager);
+        TeamColorRegistry teamColorRegistry = new TeamColorRegistry(configManager, teamManager);
+        ArenaManager arenaManager = new ArenaManager(this);
+        GameManager gameManager = new GameManager(this, configManager, teamManager, arenaManager);
+        scoreboard = new CircleScoreboard(this, teamManager);
+        barrelSpawner = new BarrelSpawner(this, configManager, gameManager);
+
+        getServer().getPluginManager().registerEvents(
+                new ColorDeathListener(gameManager, teamManager, teamColorRegistry), this);
+        getServer().getPluginManager().registerEvents(
+                new PlayerConnectionListener(teamManager, scoreboard), this);
+
+        CircleCommand circleCommand = new CircleCommand();
+        circleCommand.register(new ArenaCommands(configManager, arenaManager));
+        circleCommand.register(new TeamCommands(configManager, teamManager, teamColorRegistry));
+        circleCommand.register(new BarrelCommands(configManager));
+        circleCommand.register(new MatchCommands(gameManager, configManager, MatchCommands.Mode.START,
+                () -> {
+                    scoreboard.enable();
+                    barrelSpawner.start();
+                }));
+        circleCommand.register(new MatchCommands(gameManager, configManager, MatchCommands.Mode.STOP,
+                () -> {
+                    scoreboard.disable();
+                    barrelSpawner.stop();
+                }));
+
+        var command = getCommand("circle");
+        if (command != null) {
+            command.setExecutor(circleCommand);
+            command.setTabCompleter(circleCommand);
+        }
     }
 
     @Override
     public void onDisable() {
-        // Plugin shutdown logic
+        if (barrelSpawner != null) {
+            barrelSpawner.stop();
+        }
+        if (scoreboard != null) {
+            scoreboard.disable();
+        }
     }
 }

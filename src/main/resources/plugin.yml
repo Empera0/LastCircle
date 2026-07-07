@@ -5,4 +5,25 @@ api-version: '1.21'
 prefix: ERA
 load: STARTUP
 authors: [ EmpeRa ]
-description: A battle royale where multiple teams fight within a circle. 
+description: A battle royale where multiple teams fight within a circle.
+depend: [ WorldEdit ]
+commands:
+  circle:
+    description: LastCircle admin/game command.
+    usage: /circle <arena|team|barrel|start|stop> ...
+permissions:
+  lastcircle.command.arena:
+    description: Manage LastCircle arenas.
+    default: op
+  lastcircle.command.team:
+    description: Manage LastCircle teams.
+    default: op
+  lastcircle.command.barrel:
+    description: Manage LastCircle loot barrels.
+    default: op
+  lastcircle.command.match:
+    description: Start/stop LastCircle matches.
+    default: op
+  lastcircle.command.join:
+    description: Join a LastCircle team.
+    default: true

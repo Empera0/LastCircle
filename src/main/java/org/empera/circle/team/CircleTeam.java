@@ -1,0 +1,65 @@
+package org.empera.circle.team;
+
+import net.kyori.adventure.text.format.NamedTextColor;
+
+import java.util.LinkedHashSet;
+import java.util.Set;
+import java.util.UUID;
+
+public class CircleTeam {
+
+    private final String id;
+    private final String displayName;
+    private final NamedTextColor color;
+    private final Set<UUID> members = new LinkedHashSet<>();
+    private final Set<UUID> alive = new LinkedHashSet<>();
+
+    public CircleTeam(String id, String displayName, NamedTextColor color) {
+        this.id = id;
+        this.displayName = displayName;
+        this.color = color;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    public NamedTextColor getColor() {
+        return color;
+    }
+
+    public Set<UUID> getMembers() {
+        return members;
+    }
+
+    public void addMember(UUID uuid) {
+        members.add(uuid);
+        alive.add(uuid);
+    }
+
+    public void removeMember(UUID uuid) {
+        members.remove(uuid);
+        alive.remove(uuid);
+    }
+
+    public void eliminate(UUID uuid) {
+        alive.remove(uuid);
+    }
+
+    public void reviveAll() {
+        alive.clear();
+        alive.addAll(members);
+    }
+
+    public boolean isAlive(UUID uuid) {
+        return alive.contains(uuid);
+    }
+
+    public int getAliveCount() {
+        return alive.size();
+    }
+}
