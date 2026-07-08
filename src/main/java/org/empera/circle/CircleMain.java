@@ -7,11 +7,15 @@ import org.empera.circle.command.ArenaCommands;
 import org.empera.circle.command.BarrelCommands;
 import org.empera.circle.command.CircleCommand;
 import org.empera.circle.command.MatchCommands;
+import org.empera.circle.command.MenuCommand;
 import org.empera.circle.command.ReloadCommand;
 import org.empera.circle.command.TeamCommands;
 import org.empera.circle.config.ConfigManager;
 import org.empera.circle.game.BorderController;
 import org.empera.circle.game.GameManager;
+import org.empera.circle.gui.ChatPrompt;
+import org.empera.circle.gui.GuiServices;
+import org.empera.circle.gui.MenuManager;
 import org.empera.circle.listener.ColorDeathListener;
 import org.empera.circle.listener.CountdownFreezeListener;
 import org.empera.circle.listener.PlayerConnectionListener;
@@ -38,6 +42,20 @@ public final class CircleMain extends JavaPlugin {
         GameManager gameManager = new GameManager(this, configManager, teamManager, arenaManager, borderController);
         scoreboard = new CircleScoreboard(this, teamManager, gameManager);
         barrelSpawner = new BarrelSpawner(this, configManager, gameManager);
+        gameManager.setLifecycleHooks(
+                () -> {
+                    scoreboard.enable();
+                    barrelSpawner.start();
+                },
+                () -> {
+                    scoreboard.disable();
+                    barrelSpawner.stop();
+                });
+
+        MenuManager menuManager = new MenuManager();
+        ChatPrompt chatPrompt = new ChatPrompt(this);
+        GuiServices guiServices = new GuiServices(this, configManager, teamManager, teamColorRegistry,
+                arenaManager, gameManager, chatPrompt);
 
         getServer().getPluginManager().registerEvents(
                 new ColorDeathListener(gameManager, teamManager, teamColorRegistry), this);
@@ -47,22 +65,17 @@ public final class CircleMain extends JavaPlugin {
                 new PlayerDeathListener(this, gameManager, teamManager, configManager), this);
         getServer().getPluginManager().registerEvents(
                 new CountdownFreezeListener(gameManager), this);
+        getServer().getPluginManager().registerEvents(menuManager, this);
+        getServer().getPluginManager().registerEvents(chatPrompt, this);
 
         CircleCommand circleCommand = new CircleCommand();
         circleCommand.register(new ArenaCommands(configManager, arenaManager));
         circleCommand.register(new TeamCommands(configManager, teamManager, teamColorRegistry));
         circleCommand.register(new BarrelCommands(configManager));
         circleCommand.register(new ReloadCommand(configManager, teamManager, teamColorRegistry));
-        circleCommand.register(new MatchCommands(gameManager, configManager, MatchCommands.Mode.START,
-                () -> {
-                    scoreboard.enable();
-                    barrelSpawner.start();
-                }));
-        circleCommand.register(new MatchCommands(gameManager, configManager, MatchCommands.Mode.STOP,
-                () -> {
-                    scoreboard.disable();
-                    barrelSpawner.stop();
-                }));
+        circleCommand.register(new MenuCommand(menuManager, guiServices));
+        circleCommand.register(new MatchCommands(gameManager, configManager, MatchCommands.Mode.START));
+        circleCommand.register(new MatchCommands(gameManager, configManager, MatchCommands.Mode.STOP));
 
         var command = getCommand("circle");
         if (command != null) {

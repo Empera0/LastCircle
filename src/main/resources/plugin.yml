@@ -30,3 +30,6 @@ permissions:
   lastcircle.command.reload:
     description: Reload LastCircle configuration files.
     default: op
+  lastcircle.menu:
+    description: Open the LastCircle configuration GUI.
+    default: op

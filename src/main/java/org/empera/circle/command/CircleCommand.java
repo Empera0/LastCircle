@@ -24,6 +24,11 @@ public class CircleCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 0) {
+            SubCommand menu = subCommands.get("menu");
+            if (menu != null && sender instanceof org.bukkit.entity.Player
+                    && sender.hasPermission(menu.permission())) {
+                return menu.execute(sender, new String[0]);
+            }
             sender.sendMessage(ChatColor.GOLD + "LastCircle commands: " + String.join(", ", subCommands.keySet()));
             return true;
         }

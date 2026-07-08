@@ -47,6 +47,10 @@ public class GameManager {
     private ArenaConfig activeArena;
     private long matchStartMillis;
     private BukkitTask countdownTask;
+    private Runnable onMatchStart = () -> {
+    };
+    private Runnable onMatchStop = () -> {
+    };
 
     public GameManager(JavaPlugin plugin, ConfigManager configManager, TeamManager teamManager,
                        ArenaManager arenaManager, BorderController borderController) {
@@ -55,6 +59,15 @@ public class GameManager {
         this.teamManager = teamManager;
         this.arenaManager = arenaManager;
         this.borderController = borderController;
+    }
+
+    /**
+     * Side effects to run when a match starts/stops (scoreboard, barrel timer). Kept as hooks
+     * so both the commands and the GUI trigger identical behavior through a single path.
+     */
+    public void setLifecycleHooks(Runnable onMatchStart, Runnable onMatchStop) {
+        this.onMatchStart = onMatchStart;
+        this.onMatchStop = onMatchStop;
     }
 
     public GameState getState() {
@@ -89,6 +102,7 @@ public class GameManager {
         teamManager.resetForNewMatch();
         teleportTeamsToSpawns();
         beginCountdown();
+        onMatchStart.run();
         return true;
     }
 
@@ -141,6 +155,7 @@ public class GameManager {
         borderController.reset();
         state = GameState.ENDED;
         activeArena = null;
+        onMatchStop.run();
     }
 
     private void cancelCountdown() {

@@ -17,13 +17,11 @@ public class MatchCommands implements SubCommand {
     private final GameManager gameManager;
     private final ConfigManager configManager;
     private final Mode mode;
-    private final Runnable afterAction;
 
-    public MatchCommands(GameManager gameManager, ConfigManager configManager, Mode mode, Runnable afterAction) {
+    public MatchCommands(GameManager gameManager, ConfigManager configManager, Mode mode) {
         this.gameManager = gameManager;
         this.configManager = configManager;
         this.mode = mode;
-        this.afterAction = afterAction;
     }
 
     @Override
@@ -45,7 +43,6 @@ public class MatchCommands implements SubCommand {
     public boolean execute(CommandSender sender, String[] args) {
         if (mode == Mode.STOP) {
             gameManager.stop();
-            afterAction.run();
             sender.sendMessage(ChatColor.YELLOW + "Match stopped.");
             return true;
         }
@@ -56,7 +53,6 @@ public class MatchCommands implements SubCommand {
         }
         boolean started = gameManager.start(arenaName);
         if (started) {
-            afterAction.run();
             sender.sendMessage(ChatColor.GREEN + "Match started on arena '" + arenaName + "'.");
         } else {
             sender.sendMessage(ChatColor.RED + "Failed to start match on '" + arenaName + "'. Check the arena is fully configured.");
