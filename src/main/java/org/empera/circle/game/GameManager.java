@@ -14,6 +14,7 @@ import org.empera.circle.team.CircleTeam;
 import org.empera.circle.team.TeamManager;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.UUID;
 import java.util.logging.Level;
 
@@ -107,17 +108,32 @@ public class GameManager {
         checkWinCondition();
     }
 
-    private void checkWinCondition() {
-        long teamsAlive = teamManager.countTeamsWithAlivePlayers();
-        if (teamsAlive > 1) {
+    /** True if the player belongs to a team but has been eliminated from the running match. */
+    public boolean isEliminated(Player player) {
+        CircleTeam team = teamManager.getTeam(player.getUniqueId()).orElse(null);
+        return team != null && !team.isAlive(player.getUniqueId());
+    }
+
+    /**
+     * Ends the match when at most one team still has online alive players. Counting only
+     * online players means a team whose members all disconnected forfeits instead of
+     * leaving the match stuck. Safe to call from any event (no-op unless RUNNING).
+     */
+    public void checkWinCondition() {
+        if (state != GameState.RUNNING) {
+            return;
+        }
+        List<CircleTeam> contenders = teamManager.getTeams().values().stream()
+                .filter(t -> t.getOnlineAliveCount() > 0)
+                .toList();
+        if (contenders.size() > 1) {
             return;
         }
         state = GameState.ENDED;
-        teamManager.getTeams().values().stream()
-                .filter(t -> t.getAliveCount() > 0)
-                .findFirst()
-                .ifPresentOrElse(
-                        winner -> Bukkit.broadcast(Component.text(winner.getDisplayName() + " wins the match!")),
-                        () -> Bukkit.broadcast(Component.text("The match ended with no winner.")));
+        if (contenders.isEmpty()) {
+            Bukkit.broadcast(Component.text("The match ended with no winner."));
+        } else {
+            Bukkit.broadcast(Component.text(contenders.get(0).getDisplayName() + " wins the match!"));
+        }
     }
 }

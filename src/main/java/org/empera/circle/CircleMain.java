@@ -7,11 +7,13 @@ import org.empera.circle.command.ArenaCommands;
 import org.empera.circle.command.BarrelCommands;
 import org.empera.circle.command.CircleCommand;
 import org.empera.circle.command.MatchCommands;
+import org.empera.circle.command.ReloadCommand;
 import org.empera.circle.command.TeamCommands;
 import org.empera.circle.config.ConfigManager;
 import org.empera.circle.game.GameManager;
 import org.empera.circle.listener.ColorDeathListener;
 import org.empera.circle.listener.PlayerConnectionListener;
+import org.empera.circle.listener.PlayerDeathListener;
 import org.empera.circle.scoreboard.CircleScoreboard;
 import org.empera.circle.team.TeamColorRegistry;
 import org.empera.circle.team.TeamManager;
@@ -36,12 +38,15 @@ public final class CircleMain extends JavaPlugin {
         getServer().getPluginManager().registerEvents(
                 new ColorDeathListener(gameManager, teamManager, teamColorRegistry), this);
         getServer().getPluginManager().registerEvents(
-                new PlayerConnectionListener(teamManager, scoreboard), this);
+                new PlayerConnectionListener(this, teamManager, scoreboard, gameManager), this);
+        getServer().getPluginManager().registerEvents(
+                new PlayerDeathListener(this, gameManager, teamManager, configManager), this);
 
         CircleCommand circleCommand = new CircleCommand();
         circleCommand.register(new ArenaCommands(configManager, arenaManager));
         circleCommand.register(new TeamCommands(configManager, teamManager, teamColorRegistry));
         circleCommand.register(new BarrelCommands(configManager));
+        circleCommand.register(new ReloadCommand(configManager, teamManager, teamColorRegistry));
         circleCommand.register(new MatchCommands(gameManager, configManager, MatchCommands.Mode.START,
                 () -> {
                     scoreboard.enable();

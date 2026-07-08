@@ -27,3 +27,6 @@ permissions:
   lastcircle.command.join:
     description: Join a LastCircle team.
     default: true
+  lastcircle.command.reload:
+    description: Reload LastCircle configuration files.
+    default: op

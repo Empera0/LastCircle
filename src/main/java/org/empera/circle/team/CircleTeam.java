@@ -62,4 +62,12 @@ public class CircleTeam {
     public int getAliveCount() {
         return alive.size();
     }
+
+    /**
+     * Alive members that are currently connected. Used by the win condition so a team whose
+     * players all disconnected mid-match doesn't keep the match hanging forever.
+     */
+    public long getOnlineAliveCount() {
+        return alive.stream().filter(uuid -> org.bukkit.Bukkit.getPlayer(uuid) != null).count();
+    }
 }
