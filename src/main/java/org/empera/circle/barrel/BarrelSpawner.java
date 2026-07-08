@@ -1,8 +1,12 @@
 package org.empera.circle.barrel;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
 import org.bukkit.block.Barrel;
 import org.bukkit.block.Block;
 import org.bukkit.inventory.Inventory;
@@ -21,9 +25,6 @@ import java.util.Random;
 
 public class BarrelSpawner {
 
-    private static final long PERIOD_TICKS = 20L * 60L;
-    private static final int ITEMS_PER_BARREL = 4;
-
     private final JavaPlugin plugin;
     private final ConfigManager configManager;
     private final GameManager gameManager;
@@ -39,7 +40,8 @@ public class BarrelSpawner {
 
     public void start() {
         stop();
-        task = Bukkit.getScheduler().runTaskTimer(plugin, this::spawnBarrels, PERIOD_TICKS, PERIOD_TICKS);
+        long periodTicks = 20L * Math.max(5, plugin.getConfig().getInt("barrel-interval-seconds", 60));
+        task = Bukkit.getScheduler().runTaskTimer(plugin, this::spawnBarrels, periodTicks, periodTicks);
     }
 
     public void stop() {
@@ -57,6 +59,7 @@ public class BarrelSpawner {
             plugin.getLogger().warning("Barrels spawned with no loot: loot.yml has no tiers loaded.");
         }
         long elapsedSeconds = gameManager.getElapsedSeconds();
+        int itemsPerBarrel = Math.max(1, plugin.getConfig().getInt("items-per-barrel", 4));
         int barrelsFilled = 0;
         int itemsPlaced = 0;
         for (LocationConfig locationConfig : configManager.getBarrels()) {
@@ -68,7 +71,7 @@ public class BarrelSpawner {
             if (!(block.getState(false) instanceof Barrel barrel)) {
                 continue;
             }
-            List<ItemStack> loot = lootService.rollLoot(configManager.getLootTiers(), elapsedSeconds, ITEMS_PER_BARREL);
+            List<ItemStack> loot = lootService.rollLoot(configManager.getLootTiers(), elapsedSeconds, itemsPerBarrel);
             Inventory inventory = barrel.getInventory();
             inventory.clear();
             // Scatter loot across random slots instead of packing it into the top row.
@@ -80,8 +83,14 @@ public class BarrelSpawner {
             for (int i = 0; i < loot.size() && i < slots.size(); i++) {
                 inventory.setItem(slots.get(i), loot.get(i));
             }
+            Location effectAt = location.clone().add(0.5, 1.0, 0.5);
+            location.getWorld().spawnParticle(Particle.CLOUD, effectAt, 20, 0.3, 0.3, 0.3, 0.01);
+            location.getWorld().playSound(effectAt, Sound.BLOCK_BARREL_OPEN, 1f, 1f);
             barrelsFilled++;
             itemsPlaced += loot.size();
+        }
+        if (barrelsFilled > 0) {
+            Bukkit.broadcast(Component.text("Varillere yeni eşyalar geldi!", NamedTextColor.YELLOW));
         }
         plugin.getLogger().info("Barrel wave: filled " + barrelsFilled + " barrel(s) with "
                 + itemsPlaced + " item(s) total at " + elapsedSeconds + "s elapsed.");

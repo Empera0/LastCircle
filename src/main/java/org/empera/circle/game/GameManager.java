@@ -1,10 +1,21 @@
 package org.empera.circle.game;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
+import org.bukkit.Color;
+import org.bukkit.FireworkEffect;
 import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.Sound;
+import org.bukkit.entity.Firework;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.scheduler.BukkitTask;
 import org.empera.circle.arena.ArenaManager;
 import org.empera.circle.config.ArenaConfig;
 import org.empera.circle.config.ConfigManager;
@@ -14,11 +25,17 @@ import org.empera.circle.team.CircleTeam;
 import org.empera.circle.team.TeamManager;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 import java.util.logging.Level;
 
 public class GameManager {
+
+    private static final Title.Times COUNTDOWN_TIMES =
+            Title.Times.times(Duration.ZERO, Duration.ofMillis(900), Duration.ofMillis(100));
+    private static final Title.Times ANNOUNCE_TIMES =
+            Title.Times.times(Duration.ofMillis(250), Duration.ofSeconds(3), Duration.ofSeconds(1));
 
     private final JavaPlugin plugin;
     private final ConfigManager configManager;
@@ -28,6 +45,7 @@ public class GameManager {
     private GameState state = GameState.WAITING;
     private ArenaConfig activeArena;
     private long matchStartMillis;
+    private BukkitTask countdownTask;
 
     public GameManager(JavaPlugin plugin, ConfigManager configManager, TeamManager teamManager, ArenaManager arenaManager) {
         this.plugin = plugin;
@@ -49,7 +67,7 @@ public class GameManager {
     }
 
     public boolean start(String arenaName) {
-        if (state == GameState.RUNNING || state == GameState.RESETTING) {
+        if (state == GameState.RUNNING || state == GameState.RESETTING || state == GameState.STARTING) {
             return false;
         }
         ArenaConfig arena = configManager.getArenas().get(arenaName);
@@ -67,14 +85,62 @@ public class GameManager {
         }
         teamManager.resetForNewMatch();
         teleportTeamsToSpawns();
-        state = GameState.RUNNING;
-        matchStartMillis = System.currentTimeMillis();
+        beginCountdown();
         return true;
     }
 
+    private void beginCountdown() {
+        state = GameState.STARTING;
+        int countdownSeconds = Math.max(0, plugin.getConfig().getInt("countdown-seconds", 10));
+        if (countdownSeconds == 0) {
+            beginRunning();
+            return;
+        }
+        countdownTask = new BukkitRunnable() {
+            private int remaining = countdownSeconds;
+
+            @Override
+            public void run() {
+                if (remaining <= 0) {
+                    cancel();
+                    countdownTask = null;
+                    for (Player player : Bukkit.getOnlinePlayers()) {
+                        player.showTitle(Title.title(
+                                Component.text("BAŞLA!", NamedTextColor.GREEN, TextDecoration.BOLD),
+                                Component.empty(), COUNTDOWN_TIMES));
+                        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 2f);
+                    }
+                    beginRunning();
+                    return;
+                }
+                NamedTextColor numberColor = remaining <= 3 ? NamedTextColor.RED : NamedTextColor.YELLOW;
+                for (Player player : Bukkit.getOnlinePlayers()) {
+                    player.showTitle(Title.title(
+                            Component.text(remaining, numberColor, TextDecoration.BOLD),
+                            Component.text("Maç başlıyor...", NamedTextColor.GRAY), COUNTDOWN_TIMES));
+                    player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 1f);
+                }
+                remaining--;
+            }
+        }.runTaskTimer(plugin, 0L, 20L);
+    }
+
+    private void beginRunning() {
+        state = GameState.RUNNING;
+        matchStartMillis = System.currentTimeMillis();
+    }
+
     public void stop() {
+        cancelCountdown();
         state = GameState.ENDED;
         activeArena = null;
+    }
+
+    private void cancelCountdown() {
+        if (countdownTask != null) {
+            countdownTask.cancel();
+            countdownTask = null;
+        }
     }
 
     private void teleportTeamsToSpawns() {
@@ -104,8 +170,22 @@ public class GameManager {
         }
         team.eliminate(player.getUniqueId());
         player.setGameMode(GameMode.SPECTATOR);
-        Bukkit.broadcast(Component.text(player.getName() + " was eliminated (" + cause + ")"));
+
+        player.getWorld().strikeLightningEffect(player.getLocation());
+        Bukkit.broadcast(Component.text(player.getName(), team.getColor(), TextDecoration.BOLD)
+                .append(Component.text(" elendi" + causeText(cause), NamedTextColor.GRAY)));
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            online.playSound(online.getLocation(), Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.5f, 1.2f);
+        }
         checkWinCondition();
+    }
+
+    private String causeText(EliminationCause cause) {
+        return switch (cause) {
+            case WRONG_COLOR -> " — yanlış renge bastı!";
+            case COMBAT -> " — öldürüldü!";
+            case MANUAL -> "!";
+        };
     }
 
     /** True if the player belongs to a team but has been eliminated from the running match. */
@@ -131,9 +211,52 @@ public class GameManager {
         }
         state = GameState.ENDED;
         if (contenders.isEmpty()) {
-            Bukkit.broadcast(Component.text("The match ended with no winner."));
-        } else {
-            Bukkit.broadcast(Component.text(contenders.get(0).getDisplayName() + " wins the match!"));
+            Bukkit.broadcast(Component.text("Maç kazanansız bitti.", NamedTextColor.GRAY));
+            return;
         }
+        celebrateWinner(contenders.get(0));
+    }
+
+    private void celebrateWinner(CircleTeam winner) {
+        Component winTitle = Component.text(winner.getDisplayName() + " KAZANDI!", winner.getColor(), TextDecoration.BOLD);
+        Bukkit.broadcast(winTitle);
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            online.showTitle(Title.title(winTitle, Component.text("LastCircle", NamedTextColor.GOLD), ANNOUNCE_TIMES));
+            online.playSound(online.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
+        }
+
+        Color fireworkColor = Color.fromRGB(winner.getColor().value());
+        new BukkitRunnable() {
+            private int wavesLeft = 3;
+
+            @Override
+            public void run() {
+                if (wavesLeft-- <= 0) {
+                    cancel();
+                    return;
+                }
+                for (UUID memberId : winner.getMembers()) {
+                    Player member = Bukkit.getPlayer(memberId);
+                    if (member == null || !winner.isAlive(memberId)) {
+                        continue;
+                    }
+                    launchFirework(member.getLocation(), fireworkColor);
+                }
+            }
+        }.runTaskTimer(plugin, 0L, 20L);
+    }
+
+    private void launchFirework(Location location, Color color) {
+        Firework firework = location.getWorld().spawn(location, Firework.class);
+        FireworkMeta meta = firework.getFireworkMeta();
+        meta.addEffect(FireworkEffect.builder()
+                .with(FireworkEffect.Type.BALL_LARGE)
+                .withColor(color)
+                .withFade(Color.WHITE)
+                .flicker(true)
+                .trail(true)
+                .build());
+        meta.setPower(1);
+        firework.setFireworkMeta(meta);
     }
 }

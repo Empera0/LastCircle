@@ -12,6 +12,7 @@ import org.empera.circle.command.TeamCommands;
 import org.empera.circle.config.ConfigManager;
 import org.empera.circle.game.GameManager;
 import org.empera.circle.listener.ColorDeathListener;
+import org.empera.circle.listener.CountdownFreezeListener;
 import org.empera.circle.listener.PlayerConnectionListener;
 import org.empera.circle.listener.PlayerDeathListener;
 import org.empera.circle.scoreboard.CircleScoreboard;
@@ -25,6 +26,7 @@ public final class CircleMain extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        saveDefaultConfig();
         ConfigManager configManager = new ConfigManager(this);
         configManager.loadAll();
 
@@ -41,6 +43,8 @@ public final class CircleMain extends JavaPlugin {
                 new PlayerConnectionListener(this, teamManager, scoreboard, gameManager), this);
         getServer().getPluginManager().registerEvents(
                 new PlayerDeathListener(this, gameManager, teamManager, configManager), this);
+        getServer().getPluginManager().registerEvents(
+                new CountdownFreezeListener(gameManager), this);
 
         CircleCommand circleCommand = new CircleCommand();
         circleCommand.register(new ArenaCommands(configManager, arenaManager));

@@ -1,0 +1,4 @@
+# LastCircle main configuration
+countdown-seconds: 10
+barrel-interval-seconds: 60
+items-per-barrel: 4
