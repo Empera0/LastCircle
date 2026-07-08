@@ -10,6 +10,7 @@ import org.empera.circle.command.MatchCommands;
 import org.empera.circle.command.ReloadCommand;
 import org.empera.circle.command.TeamCommands;
 import org.empera.circle.config.ConfigManager;
+import org.empera.circle.game.BorderController;
 import org.empera.circle.game.GameManager;
 import org.empera.circle.listener.ColorDeathListener;
 import org.empera.circle.listener.CountdownFreezeListener;
@@ -33,7 +34,8 @@ public final class CircleMain extends JavaPlugin {
         TeamManager teamManager = new TeamManager(configManager);
         TeamColorRegistry teamColorRegistry = new TeamColorRegistry(configManager, teamManager);
         ArenaManager arenaManager = new ArenaManager(this);
-        GameManager gameManager = new GameManager(this, configManager, teamManager, arenaManager);
+        BorderController borderController = new BorderController(this);
+        GameManager gameManager = new GameManager(this, configManager, teamManager, arenaManager, borderController);
         scoreboard = new CircleScoreboard(this, teamManager, gameManager);
         barrelSpawner = new BarrelSpawner(this, configManager, gameManager);
 

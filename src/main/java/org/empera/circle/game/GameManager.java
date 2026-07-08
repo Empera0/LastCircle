@@ -41,17 +41,20 @@ public class GameManager {
     private final ConfigManager configManager;
     private final TeamManager teamManager;
     private final ArenaManager arenaManager;
+    private final BorderController borderController;
 
     private GameState state = GameState.WAITING;
     private ArenaConfig activeArena;
     private long matchStartMillis;
     private BukkitTask countdownTask;
 
-    public GameManager(JavaPlugin plugin, ConfigManager configManager, TeamManager teamManager, ArenaManager arenaManager) {
+    public GameManager(JavaPlugin plugin, ConfigManager configManager, TeamManager teamManager,
+                       ArenaManager arenaManager, BorderController borderController) {
         this.plugin = plugin;
         this.configManager = configManager;
         this.teamManager = teamManager;
         this.arenaManager = arenaManager;
+        this.borderController = borderController;
     }
 
     public GameState getState() {
@@ -128,10 +131,14 @@ public class GameManager {
     private void beginRunning() {
         state = GameState.RUNNING;
         matchStartMillis = System.currentTimeMillis();
+        if (activeArena != null) {
+            borderController.apply(activeArena);
+        }
     }
 
     public void stop() {
         cancelCountdown();
+        borderController.reset();
         state = GameState.ENDED;
         activeArena = null;
     }
@@ -177,7 +184,32 @@ public class GameManager {
         for (Player online : Bukkit.getOnlinePlayers()) {
             online.playSound(online.getLocation(), Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.5f, 1.2f);
         }
+        if (team.getAliveCount() == 0) {
+            collapseSlice(team);
+        }
         checkWinCondition();
+    }
+
+    /** Turns a fully eliminated team's color blocks into bedrock so their slice becomes neutral ground. */
+    private void collapseSlice(CircleTeam team) {
+        if (activeArena == null) {
+            return;
+        }
+        TeamConfig config = configManager.getTeams().get(team.getId());
+        if (config == null || config.getColorBlocks().isEmpty()) {
+            return;
+        }
+        try {
+            arenaManager.collapseTeamBlocks(activeArena, config.getColorBlocks());
+        } catch (RuntimeException e) {
+            plugin.getLogger().log(Level.SEVERE, "Failed to collapse slice for team '" + team.getId() + "'", e);
+            return;
+        }
+        Bukkit.broadcast(Component.text(team.getDisplayName(), team.getColor(), TextDecoration.BOLD)
+                .append(Component.text(" elendi — dilimleri çöktü!", NamedTextColor.GRAY)));
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            online.playSound(online.getLocation(), Sound.ENTITY_WITHER_SPAWN, 0.4f, 1.5f);
+        }
     }
 
     private String causeText(EliminationCause cause) {
@@ -210,6 +242,7 @@ public class GameManager {
             return;
         }
         state = GameState.ENDED;
+        borderController.reset();
         if (contenders.isEmpty()) {
             Bukkit.broadcast(Component.text("Maç kazanansız bitti.", NamedTextColor.GRAY));
             return;

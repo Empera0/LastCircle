@@ -77,6 +77,13 @@ public class ConfigManager {
             ArenaConfig arena = new ArenaConfig(name);
             arena.setSchematicFile(arenaSection.getString("schematic"));
             arena.setOrigin(readLocation(arenaSection.getConfigurationSection("origin")));
+            ConfigurationSection borderSection = arenaSection.getConfigurationSection("border");
+            if (borderSection != null) {
+                arena.setBorder(new ArenaConfig.BorderConfig(
+                        borderSection.getDouble("center-x"), borderSection.getDouble("center-z"),
+                        borderSection.getDouble("initial-size"), borderSection.getDouble("final-size"),
+                        borderSection.getInt("shrink-delay-seconds"), borderSection.getInt("shrink-duration-seconds")));
+            }
             arenas.put(name, arena);
         }
     }
@@ -87,6 +94,15 @@ public class ConfigManager {
             String path = "arenas." + arena.getName();
             yaml.set(path + ".schematic", arena.getSchematicFile());
             writeLocation(yaml, path + ".origin", arena.getOrigin());
+            ArenaConfig.BorderConfig border = arena.getBorder();
+            if (border != null) {
+                yaml.set(path + ".border.center-x", border.centerX());
+                yaml.set(path + ".border.center-z", border.centerZ());
+                yaml.set(path + ".border.initial-size", border.initialSize());
+                yaml.set(path + ".border.final-size", border.finalSize());
+                yaml.set(path + ".border.shrink-delay-seconds", border.shrinkDelaySeconds());
+                yaml.set(path + ".border.shrink-duration-seconds", border.shrinkDurationSeconds());
+            }
         }
         save(yaml, arenasFile());
     }

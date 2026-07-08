@@ -33,7 +33,7 @@ public class ArenaCommands implements SubCommand {
 
     @Override
     public String usage() {
-        return "<create|setschematic|setorigin|paste|reset> <name> ...";
+        return "<create|setschematic|setorigin|setborder|paste|reset> <name> ...";
     }
 
     @Override
@@ -47,9 +47,42 @@ public class ArenaCommands implements SubCommand {
             case "create" -> create(sender, name);
             case "setschematic" -> setSchematic(sender, name, args);
             case "setorigin" -> setOrigin(sender, name, args);
+            case "setborder" -> setBorder(sender, name, args);
             case "paste", "reset" -> paste(sender, name);
             default -> false;
         };
+    }
+
+    private boolean setBorder(CommandSender sender, String name, String[] args) {
+        ArenaConfig arena = configManager.getArenas().get(name);
+        if (arena == null) {
+            sender.sendMessage(ChatColor.RED + "No such arena '" + name + "'.");
+            return true;
+        }
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage(ChatColor.RED + "Only players can set the border (center = your position).");
+            return true;
+        }
+        if (args.length < 6) {
+            sender.sendMessage(ChatColor.RED + "Usage: /circle arena setborder " + name
+                    + " <initialSize> <finalSize> <delaySeconds> <durationSeconds>");
+            return true;
+        }
+        try {
+            double initialSize = Double.parseDouble(args[2]);
+            double finalSize = Double.parseDouble(args[3]);
+            int delaySeconds = Integer.parseInt(args[4]);
+            int durationSeconds = Integer.parseInt(args[5]);
+            arena.setBorder(new ArenaConfig.BorderConfig(
+                    player.getLocation().getX(), player.getLocation().getZ(),
+                    initialSize, finalSize, delaySeconds, durationSeconds));
+        } catch (NumberFormatException e) {
+            return false;
+        }
+        configManager.saveArenas();
+        sender.sendMessage(ChatColor.GREEN + "Border for '" + name + "' set: center = your position, "
+                + args[2] + " -> " + args[3] + " blocks, delay " + args[4] + "s, duration " + args[5] + "s.");
+        return true;
     }
 
     private boolean create(CommandSender sender, String name) {
@@ -125,7 +158,7 @@ public class ArenaCommands implements SubCommand {
     @Override
     public List<String> tabComplete(CommandSender sender, String[] args) {
         if (args.length == 1) {
-            return List.of("create", "setschematic", "setorigin", "paste", "reset");
+            return List.of("create", "setschematic", "setorigin", "setborder", "paste", "reset");
         }
         if (args.length == 2) {
             return List.copyOf(configManager.getArenas().keySet());
