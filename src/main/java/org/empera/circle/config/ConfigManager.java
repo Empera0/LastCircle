@@ -202,6 +202,7 @@ public class ConfigManager {
         lootTiers.clear();
         File file = lootFile();
         if (!file.exists()) {
+            plugin.getLogger().warning("loot.yml not found - barrels will spawn empty.");
             return;
         }
         YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
@@ -227,6 +228,8 @@ public class ConfigManager {
             lootTiers.add(new LootTier(minSeconds, items));
         }
         lootTiers.sort(Comparator.comparingInt(LootTier::minSecondsElapsed));
+        int totalItems = lootTiers.stream().mapToInt(t -> t.items().size()).sum();
+        plugin.getLogger().info("Loaded " + lootTiers.size() + " loot tier(s) with " + totalItems + " item entries.");
     }
 
     public void saveLoot() {

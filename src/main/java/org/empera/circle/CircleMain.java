@@ -30,7 +30,7 @@ public final class CircleMain extends JavaPlugin {
         TeamColorRegistry teamColorRegistry = new TeamColorRegistry(configManager, teamManager);
         ArenaManager arenaManager = new ArenaManager(this);
         GameManager gameManager = new GameManager(this, configManager, teamManager, arenaManager);
-        scoreboard = new CircleScoreboard(this, teamManager);
+        scoreboard = new CircleScoreboard(this, teamManager, gameManager);
         barrelSpawner = new BarrelSpawner(this, configManager, gameManager);
 
         getServer().getPluginManager().registerEvents(
