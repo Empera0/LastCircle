@@ -1,9 +1,10 @@
 package org.empera.circle.command;
 
-import org.bukkit.ChatColor;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.CommandSender;
 import org.empera.circle.config.ConfigManager;
 import org.empera.circle.game.GameManager;
+import org.empera.circle.i18n.Messages;
 
 import java.util.List;
 
@@ -17,11 +18,13 @@ public class MatchCommands implements SubCommand {
     private final GameManager gameManager;
     private final ConfigManager configManager;
     private final Mode mode;
+    private final Messages messages;
 
-    public MatchCommands(GameManager gameManager, ConfigManager configManager, Mode mode) {
+    public MatchCommands(GameManager gameManager, ConfigManager configManager, Mode mode, Messages messages) {
         this.gameManager = gameManager;
         this.configManager = configManager;
         this.mode = mode;
+        this.messages = messages;
     }
 
     @Override
@@ -43,19 +46,18 @@ public class MatchCommands implements SubCommand {
     public boolean execute(CommandSender sender, String[] args) {
         if (mode == Mode.STOP) {
             gameManager.stop();
-            sender.sendMessage(ChatColor.YELLOW + "Match stopped.");
+            sender.sendMessage(messages.msg("match.stopped"));
             return true;
         }
         String arenaName = args.length >= 1 ? args[0] : soleArenaName();
         if (arenaName == null) {
-            sender.sendMessage(ChatColor.RED + "Specify an arena: /circle start <arena>");
+            sender.sendMessage(messages.msg("match.specify-arena"));
             return true;
         }
-        boolean started = gameManager.start(arenaName);
-        if (started) {
-            sender.sendMessage(ChatColor.GREEN + "Match started on arena '" + arenaName + "'.");
+        if (gameManager.start(arenaName)) {
+            sender.sendMessage(messages.msg("match.started", Placeholder.unparsed("arena", arenaName)));
         } else {
-            sender.sendMessage(ChatColor.RED + "Failed to start match on '" + arenaName + "'. Check the arena is fully configured.");
+            sender.sendMessage(messages.msg("match.start-failed", Placeholder.unparsed("arena", arenaName)));
         }
         return true;
     }

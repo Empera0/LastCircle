@@ -1,7 +1,7 @@
 package org.empera.circle.gui;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -27,7 +27,7 @@ public class TeamListMenu implements Menu {
 
     @Override
     public Component title() {
-        return Component.text("Takımlar", NamedTextColor.AQUA);
+        return services.t("gui.team.list-title");
     }
 
     @Override
@@ -46,20 +46,21 @@ public class TeamListMenu implements Menu {
             TeamConfig team = teams.get(i);
             ItemStack icon = MenuItems.of(Material.LEATHER_CHESTPLATE,
                     Component.text(team.getDisplayName(), team.getColor()),
-                    Component.text("id: " + team.getId(), NamedTextColor.DARK_GRAY),
-                    Component.text("Bloklar: " + team.getColorBlocks().size()
-                            + " | Spawn: " + (team.getSpawn() == null ? "yok" : "ayarlı"), NamedTextColor.GRAY),
-                    Component.text("Düzenlemek için tıkla", NamedTextColor.YELLOW));
+                    services.t("gui.team.item-id", Placeholder.unparsed("id", team.getId())),
+                    services.t("gui.team.item-info",
+                            Placeholder.unparsed("blocks", String.valueOf(team.getColorBlocks().size())),
+                            Placeholder.unparsed("spawn",
+                                    services.messages().raw(team.getSpawn() == null ? "gui.none" : "gui.set"))),
+                    services.t("gui.click-edit"));
             if (icon.getItemMeta() instanceof LeatherArmorMeta leatherMeta) {
                 leatherMeta.setColor(Color.fromRGB(team.getColor().value()));
                 icon.setItemMeta(leatherMeta);
             }
             inventory.setItem(i, icon);
         }
-        inventory.setItem(BACK_SLOT, MenuItems.back());
+        inventory.setItem(BACK_SLOT, MenuItems.back(services.messages()));
         inventory.setItem(NEW_SLOT, MenuItems.of(Material.LIME_CONCRETE,
-                Component.text("Yeni Takım", NamedTextColor.GREEN),
-                Component.text("Sohbetten 'id görünen ad' girilir", NamedTextColor.GRAY)));
+                services.t("gui.team.new"), services.t("gui.team.new-lore")));
     }
 
     @Override
@@ -69,11 +70,11 @@ public class TeamListMenu implements Menu {
             return;
         }
         if (slot == NEW_SLOT) {
-            services.prompt().ask(player, "Takım id'si ve görünen adı yaz (örn: red Kırmızı Takım):", input -> {
+            services.prompt().ask(player, "gui.team.prompt-new", input -> {
                 String[] parts = input.trim().split("\\s+", 2);
                 String id = parts[0];
                 if (services.config().getTeams().containsKey(id)) {
-                    player.sendMessage(Component.text("'" + id + "' zaten var.", NamedTextColor.RED));
+                    player.sendMessage(services.t("team.exists", Placeholder.unparsed("id", id)));
                     manager.open(player, this);
                     return;
                 }
@@ -81,7 +82,7 @@ public class TeamListMenu implements Menu {
                 services.config().getTeams().put(id, new TeamConfig(id, displayName));
                 services.config().saveTeams();
                 services.teams().reload();
-                player.sendMessage(Component.text("Takım '" + displayName + "' oluşturuldu.", NamedTextColor.GREEN));
+                player.sendMessage(services.t("team.created", Placeholder.unparsed("team", displayName)));
                 manager.open(player, new TeamEditMenu(services, id));
             });
             return;

@@ -1,21 +1,23 @@
 package org.empera.circle.gui;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.Inventory;
+import org.empera.circle.i18n.Messages;
 
 import java.util.function.Supplier;
 
 public class ConfirmMenu implements Menu {
 
+    private final Messages messages;
     private final Component question;
     private final Runnable onConfirm;
     private final Supplier<Menu> returnMenu;
 
-    public ConfirmMenu(Component question, Runnable onConfirm, Supplier<Menu> returnMenu) {
+    public ConfirmMenu(Messages messages, Component question, Runnable onConfirm, Supplier<Menu> returnMenu) {
+        this.messages = messages;
         this.question = question;
         this.onConfirm = onConfirm;
         this.returnMenu = returnMenu;
@@ -23,7 +25,7 @@ public class ConfirmMenu implements Menu {
 
     @Override
     public Component title() {
-        return Component.text("Emin misin?", NamedTextColor.DARK_RED);
+        return messages.msg("gui.confirm.title");
     }
 
     @Override
@@ -34,8 +36,8 @@ public class ConfirmMenu implements Menu {
     @Override
     public void populate(Inventory inventory, Player viewer) {
         inventory.setItem(4, MenuItems.of(Material.PAPER, question));
-        inventory.setItem(11, MenuItems.of(Material.LIME_CONCRETE, Component.text("Onayla", NamedTextColor.GREEN)));
-        inventory.setItem(15, MenuItems.of(Material.RED_CONCRETE, Component.text("Vazgeç", NamedTextColor.RED)));
+        inventory.setItem(11, MenuItems.of(Material.LIME_CONCRETE, messages.msg("gui.confirm.yes")));
+        inventory.setItem(15, MenuItems.of(Material.RED_CONCRETE, messages.msg("gui.confirm.no")));
     }
 
     @Override

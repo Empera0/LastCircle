@@ -3,6 +3,7 @@ package org.empera.circle.game;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
@@ -21,6 +22,7 @@ import org.empera.circle.config.ArenaConfig;
 import org.empera.circle.config.ConfigManager;
 import org.empera.circle.config.LocationConfig;
 import org.empera.circle.config.TeamConfig;
+import org.empera.circle.i18n.Messages;
 import org.empera.circle.kit.KitService;
 import org.empera.circle.stats.StatsSink;
 import org.empera.circle.team.CircleTeam;
@@ -46,6 +48,7 @@ public class GameManager {
     private final BorderController borderController;
     private final LobbyService lobbyService;
     private final KitService kitService;
+    private final Messages messages;
 
     private GameState state = GameState.WAITING;
     private ArenaConfig activeArena;
@@ -65,7 +68,7 @@ public class GameManager {
 
     public GameManager(JavaPlugin plugin, ConfigManager configManager, TeamManager teamManager,
                        ArenaManager arenaManager, BorderController borderController,
-                       LobbyService lobbyService, KitService kitService) {
+                       LobbyService lobbyService, KitService kitService, Messages messages) {
         this.plugin = plugin;
         this.configManager = configManager;
         this.teamManager = teamManager;
@@ -73,6 +76,7 @@ public class GameManager {
         this.borderController = borderController;
         this.lobbyService = lobbyService;
         this.kitService = kitService;
+        this.messages = messages;
     }
 
     /**
@@ -137,8 +141,7 @@ public class GameManager {
                     countdownTask = null;
                     for (Player player : Bukkit.getOnlinePlayers()) {
                         player.showTitle(Title.title(
-                                Component.text("BAŞLA!", NamedTextColor.GREEN, TextDecoration.BOLD),
-                                Component.empty(), COUNTDOWN_TIMES));
+                                messages.msg("countdown.go"), Component.empty(), COUNTDOWN_TIMES));
                         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 2f);
                     }
                     beginRunning();
@@ -148,7 +151,7 @@ public class GameManager {
                 for (Player player : Bukkit.getOnlinePlayers()) {
                     player.showTitle(Title.title(
                             Component.text(remaining, numberColor, TextDecoration.BOLD),
-                            Component.text("Maç başlıyor...", NamedTextColor.GRAY), COUNTDOWN_TIMES));
+                            messages.msg("countdown.starting"), COUNTDOWN_TIMES));
                     player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 1f);
                 }
                 remaining--;
@@ -251,8 +254,8 @@ public class GameManager {
         statsSink.onElimination(player, cause, killer);
 
         player.getWorld().strikeLightningEffect(player.getLocation());
-        Bukkit.broadcast(Component.text(player.getName(), team.getColor(), TextDecoration.BOLD)
-                .append(Component.text(" elendi" + causeText(cause), NamedTextColor.GRAY)));
+        Bukkit.broadcast(messages.msg(eliminationKey(cause), Placeholder.component("player",
+                Component.text(player.getName(), team.getColor(), TextDecoration.BOLD))));
         for (Player online : Bukkit.getOnlinePlayers()) {
             online.playSound(online.getLocation(), Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.5f, 1.2f);
         }
@@ -277,18 +280,18 @@ public class GameManager {
             plugin.getLogger().log(Level.SEVERE, "Failed to collapse slice for team '" + team.getId() + "'", e);
             return;
         }
-        Bukkit.broadcast(Component.text(team.getDisplayName(), team.getColor(), TextDecoration.BOLD)
-                .append(Component.text(" elendi — dilimleri çöktü!", NamedTextColor.GRAY)));
+        Bukkit.broadcast(messages.msg("match.team-collapsed", Placeholder.component("team",
+                Component.text(team.getDisplayName(), team.getColor(), TextDecoration.BOLD))));
         for (Player online : Bukkit.getOnlinePlayers()) {
             online.playSound(online.getLocation(), Sound.ENTITY_WITHER_SPAWN, 0.4f, 1.5f);
         }
     }
 
-    private String causeText(EliminationCause cause) {
+    private String eliminationKey(EliminationCause cause) {
         return switch (cause) {
-            case WRONG_COLOR -> " — yanlış renge bastı!";
-            case COMBAT -> " — öldürüldü!";
-            case MANUAL -> "!";
+            case WRONG_COLOR -> "match.eliminated-wrong-color";
+            case COMBAT -> "match.eliminated-combat";
+            case MANUAL -> "match.eliminated-manual";
         };
     }
 
@@ -317,7 +320,7 @@ public class GameManager {
         borderController.reset();
         String arenaName = activeArena != null ? activeArena.getName() : "?";
         if (contenders.isEmpty()) {
-            Bukkit.broadcast(Component.text("Maç kazanansız bitti.", NamedTextColor.GRAY));
+            Bukkit.broadcast(messages.msg("match.no-winner"));
             statsSink.onMatchEnd(arenaName, null);
         } else {
             CircleTeam winner = contenders.get(0);
@@ -335,10 +338,11 @@ public class GameManager {
     }
 
     private void celebrateWinner(CircleTeam winner) {
-        Component winTitle = Component.text(winner.getDisplayName() + " KAZANDI!", winner.getColor(), TextDecoration.BOLD);
+        Component winTitle = messages.msg("match.wins", Placeholder.component("team",
+                Component.text(winner.getDisplayName(), winner.getColor(), TextDecoration.BOLD)));
         Bukkit.broadcast(winTitle);
         for (Player online : Bukkit.getOnlinePlayers()) {
-            online.showTitle(Title.title(winTitle, Component.text("LastCircle", NamedTextColor.GOLD), ANNOUNCE_TIMES));
+            online.showTitle(Title.title(winTitle, messages.msg("match.win-subtitle"), ANNOUNCE_TIMES));
             online.playSound(online.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
         }
 

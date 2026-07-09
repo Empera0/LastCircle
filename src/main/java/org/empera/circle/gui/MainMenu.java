@@ -1,8 +1,7 @@
 package org.empera.circle.gui;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -18,7 +17,7 @@ public class MainMenu implements Menu {
 
     @Override
     public Component title() {
-        return Component.text("LastCircle", NamedTextColor.GOLD, TextDecoration.BOLD);
+        return services.t("gui.main.title");
     }
 
     @Override
@@ -30,36 +29,34 @@ public class MainMenu implements Menu {
     public void populate(Inventory inventory, Player viewer) {
         if (viewer.hasPermission("lastcircle.command.arena")) {
             inventory.setItem(10, MenuItems.of(Material.MAP,
-                    Component.text("Arenalar", NamedTextColor.GOLD),
-                    Component.text("Arena oluştur/düzenle/yapıştır", NamedTextColor.GRAY)));
+                    services.t("gui.main.arenas"), services.t("gui.main.arenas-lore")));
         }
         if (viewer.hasPermission("lastcircle.command.team")) {
             inventory.setItem(12, MenuItems.of(Material.LEATHER_CHESTPLATE,
-                    Component.text("Takımlar", NamedTextColor.AQUA),
-                    Component.text("Takım oluştur, renk ve spawn ayarla", NamedTextColor.GRAY)));
+                    services.t("gui.main.teams"), services.t("gui.main.teams-lore")));
         }
         if (viewer.hasPermission("lastcircle.command.barrel")) {
             inventory.setItem(14, MenuItems.of(Material.BARREL,
-                    Component.text("Variller", NamedTextColor.YELLOW),
-                    Component.text("Loot varili konumlarını yönet", NamedTextColor.GRAY)));
+                    services.t("gui.main.barrels"), services.t("gui.main.barrels-lore")));
         }
         if (viewer.hasPermission("lastcircle.command.match")) {
             inventory.setItem(16, MenuItems.of(Material.EMERALD,
-                    Component.text("Maç", NamedTextColor.GREEN),
-                    Component.text("Maçı başlat/durdur", NamedTextColor.GRAY)));
+                    services.t("gui.main.match"), services.t("gui.main.match-lore")));
         }
         if (viewer.hasPermission("lastcircle.command.kit")) {
             String active = services.kit().getActiveKit();
             inventory.setItem(20, MenuItems.of(Material.CHEST,
-                    Component.text("Kitler", NamedTextColor.LIGHT_PURPLE),
-                    Component.text("Kit kaydet, seç, sil", NamedTextColor.GRAY),
-                    Component.text(active == null ? "Aktif kit yok" : "Aktif: " + active, NamedTextColor.GRAY)));
+                    services.t("gui.main.kits"),
+                    services.t("gui.main.kits-lore"),
+                    active == null
+                            ? services.t("gui.main.kits-none")
+                            : services.t("gui.main.kits-active", Placeholder.unparsed("kit", active))));
         }
         if (viewer.hasPermission("lastcircle.command.lobby")) {
             inventory.setItem(24, MenuItems.of(Material.RED_BED,
-                    Component.text("Lobi", NamedTextColor.AQUA),
-                    Component.text("Bulunduğun noktayı lobi yapar", NamedTextColor.GRAY),
-                    Component.text(services.lobby().isSet() ? "✔ lobi ayarlı" : "Henüz ayarlanmadı", NamedTextColor.GRAY)));
+                    services.t("gui.main.lobby"),
+                    services.t("gui.main.lobby-lore"),
+                    services.t(services.lobby().isSet() ? "gui.main.lobby-state-set" : "gui.main.lobby-state-unset")));
         }
     }
 
@@ -94,7 +91,7 @@ public class MainMenu implements Menu {
             case 24 -> {
                 if (player.hasPermission("lastcircle.command.lobby")) {
                     services.lobby().setLobby(player.getLocation());
-                    player.sendMessage(Component.text("Lobi konumu ayarlandı.", NamedTextColor.GREEN));
+                    player.sendMessage(services.t("lobby.set"));
                     manager.refresh(player);
                 }
             }

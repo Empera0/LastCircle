@@ -20,13 +20,14 @@ import org.empera.circle.game.LobbyService;
 import org.empera.circle.gui.ChatPrompt;
 import org.empera.circle.gui.GuiServices;
 import org.empera.circle.gui.MenuManager;
+import org.empera.circle.i18n.Messages;
 import org.empera.circle.kit.KitService;
-import org.empera.circle.stats.LoggingStatsSink;
 import org.empera.circle.listener.ColorDeathListener;
 import org.empera.circle.listener.CountdownFreezeListener;
 import org.empera.circle.listener.PlayerConnectionListener;
 import org.empera.circle.listener.PlayerDeathListener;
 import org.empera.circle.scoreboard.CircleScoreboard;
+import org.empera.circle.stats.LoggingStatsSink;
 import org.empera.circle.team.TeamColorRegistry;
 import org.empera.circle.team.TeamManager;
 
@@ -39,6 +40,7 @@ public final class CircleMain extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        Messages messages = new Messages(this);
         ConfigManager configManager = new ConfigManager(this);
         configManager.loadAll();
 
@@ -49,13 +51,13 @@ public final class CircleMain extends JavaPlugin {
         LobbyService lobbyService = new LobbyService(this);
         KitService kitService = new KitService(this);
         GameManager gameManager = new GameManager(this, configManager, teamManager, arenaManager,
-                borderController, lobbyService, kitService);
+                borderController, lobbyService, kitService, messages);
         // Log-only for now; swap for a database/plugin-message sink when this server joins the
         // hub network and match stats need to be persisted centrally.
         gameManager.setStatsSink(new LoggingStatsSink(this));
-        autoStarter = new AutoStarter(this, configManager, teamManager, gameManager);
+        autoStarter = new AutoStarter(this, configManager, teamManager, gameManager, messages);
         scoreboard = new CircleScoreboard(this, teamManager, gameManager);
-        barrelSpawner = new BarrelSpawner(this, configManager, gameManager);
+        barrelSpawner = new BarrelSpawner(this, configManager, gameManager, messages);
         gameManager.setLifecycleHooks(
                 () -> {
                     scoreboard.enable();
@@ -67,9 +69,9 @@ public final class CircleMain extends JavaPlugin {
                 });
 
         MenuManager menuManager = new MenuManager();
-        ChatPrompt chatPrompt = new ChatPrompt(this);
+        ChatPrompt chatPrompt = new ChatPrompt(this, messages);
         GuiServices guiServices = new GuiServices(this, configManager, teamManager, teamColorRegistry,
-                arenaManager, gameManager, chatPrompt, lobbyService, kitService);
+                arenaManager, gameManager, chatPrompt, lobbyService, kitService, messages);
 
         getServer().getPluginManager().registerEvents(
                 new ColorDeathListener(gameManager, teamManager, teamColorRegistry), this);
@@ -82,16 +84,17 @@ public final class CircleMain extends JavaPlugin {
         getServer().getPluginManager().registerEvents(menuManager, this);
         getServer().getPluginManager().registerEvents(chatPrompt, this);
 
-        CircleCommand circleCommand = new CircleCommand();
-        circleCommand.register(new ArenaCommands(configManager, arenaManager));
-        circleCommand.register(new TeamCommands(configManager, teamManager, teamColorRegistry));
-        circleCommand.register(new BarrelCommands(configManager));
-        circleCommand.register(new ReloadCommand(configManager, teamManager, teamColorRegistry));
+        CircleCommand circleCommand = new CircleCommand(messages);
+        circleCommand.register(new ArenaCommands(configManager, arenaManager, messages));
+        circleCommand.register(new TeamCommands(configManager, teamManager, teamColorRegistry, messages));
+        circleCommand.register(new BarrelCommands(configManager, messages));
+        circleCommand.register(new ReloadCommand(this, configManager, teamManager, teamColorRegistry,
+                kitService, messages));
         circleCommand.register(new MenuCommand(menuManager, guiServices));
-        circleCommand.register(new LobbyCommand(lobbyService));
-        circleCommand.register(new KitCommand(kitService));
-        circleCommand.register(new MatchCommands(gameManager, configManager, MatchCommands.Mode.START));
-        circleCommand.register(new MatchCommands(gameManager, configManager, MatchCommands.Mode.STOP));
+        circleCommand.register(new LobbyCommand(lobbyService, messages));
+        circleCommand.register(new KitCommand(kitService, messages));
+        circleCommand.register(new MatchCommands(gameManager, configManager, MatchCommands.Mode.START, messages));
+        circleCommand.register(new MatchCommands(gameManager, configManager, MatchCommands.Mode.STOP, messages));
 
         var command = getCommand("circle");
         if (command != null) {

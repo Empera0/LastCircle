@@ -2,6 +2,7 @@ package org.empera.circle.gui;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -45,7 +46,7 @@ public class BlockPickerMenu implements Menu {
 
     @Override
     public Component title() {
-        return Component.text("Renk bloğu: " + teamId, NamedTextColor.AQUA);
+        return services.t("gui.team.block-title", Placeholder.unparsed("id", teamId));
     }
 
     @Override
@@ -60,10 +61,11 @@ public class BlockPickerMenu implements Menu {
             Material material = BLOCKS.get(i);
             boolean selected = team != null && team.getColorBlocks().contains(material);
             inventory.setItem(i, MenuItems.of(material,
-                    Component.text(material.name().toLowerCase(Locale.ROOT), selected ? NamedTextColor.GREEN : NamedTextColor.WHITE),
-                    Component.text(selected ? "✔ seçili — çıkarmak için tıkla" : "Eklemek için tıkla", NamedTextColor.GRAY)));
+                    Component.text(material.name().toLowerCase(Locale.ROOT),
+                            selected ? NamedTextColor.GREEN : NamedTextColor.WHITE),
+                    services.t(selected ? "gui.team.block-selected" : "gui.team.block-add")));
         }
-        inventory.setItem(BACK_SLOT, MenuItems.back());
+        inventory.setItem(BACK_SLOT, MenuItems.back(services.messages()));
     }
 
     @Override

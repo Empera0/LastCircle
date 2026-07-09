@@ -1,4 +1,9 @@
 # LastCircle main configuration
+
+# Language for all player-facing messages. Files live in plugins/LastCircle/lang/.
+# Supported: en, tr, zh, es, hi, pt, ru, ja, ko, bn, fr
+language: en
+
 countdown-seconds: 10
 barrel-interval-seconds: 60
 items-per-barrel: 4

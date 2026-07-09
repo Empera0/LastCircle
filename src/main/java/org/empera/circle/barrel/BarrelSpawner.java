@@ -1,7 +1,5 @@
 package org.empera.circle.barrel;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -17,6 +15,7 @@ import org.empera.circle.config.ConfigManager;
 import org.empera.circle.config.LocationConfig;
 import org.empera.circle.game.GameManager;
 import org.empera.circle.game.GameState;
+import org.empera.circle.i18n.Messages;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -28,14 +27,17 @@ public class BarrelSpawner {
     private final JavaPlugin plugin;
     private final ConfigManager configManager;
     private final GameManager gameManager;
+    private final Messages messages;
     private final LootService lootService = new LootService();
     private final Random random = new Random();
     private BukkitTask task;
 
-    public BarrelSpawner(JavaPlugin plugin, ConfigManager configManager, GameManager gameManager) {
+    public BarrelSpawner(JavaPlugin plugin, ConfigManager configManager, GameManager gameManager,
+                         Messages messages) {
         this.plugin = plugin;
         this.configManager = configManager;
         this.gameManager = gameManager;
+        this.messages = messages;
     }
 
     public void start() {
@@ -90,7 +92,7 @@ public class BarrelSpawner {
             itemsPlaced += loot.size();
         }
         if (barrelsFilled > 0) {
-            Bukkit.broadcast(Component.text("Varillere yeni eşyalar geldi!", NamedTextColor.YELLOW));
+            Bukkit.broadcast(messages.msg("barrel.refreshed"));
         }
         plugin.getLogger().info("Barrel wave: filled " + barrelsFilled + " barrel(s) with "
                 + itemsPlaced + " item(s) total at " + elapsedSeconds + "s elapsed.");

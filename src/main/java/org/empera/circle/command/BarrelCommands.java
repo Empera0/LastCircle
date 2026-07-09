@@ -1,21 +1,24 @@
 package org.empera.circle.command;
 
-import org.bukkit.ChatColor;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.empera.circle.config.ConfigManager;
 import org.empera.circle.config.LocationConfig;
+import org.empera.circle.i18n.Messages;
 
 import java.util.List;
 
 public class BarrelCommands implements SubCommand {
 
     private final ConfigManager configManager;
+    private final Messages messages;
 
-    public BarrelCommands(ConfigManager configManager) {
+    public BarrelCommands(ConfigManager configManager, Messages messages) {
         this.configManager = configManager;
+        this.messages = messages;
     }
 
     @Override
@@ -30,7 +33,7 @@ public class BarrelCommands implements SubCommand {
 
     @Override
     public String usage() {
-        return "<add [x y z]|remove <numara>>";
+        return "<add [x y z]|remove <index>>";
     }
 
     @Override
@@ -48,7 +51,7 @@ public class BarrelCommands implements SubCommand {
 
     private boolean add(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(ChatColor.RED + "Only players can add a barrel location.");
+            sender.sendMessage(messages.msg("general.players-only"));
             return true;
         }
         Block barrelBlock;
@@ -70,8 +73,11 @@ public class BarrelCommands implements SubCommand {
         configManager.getBarrels().add(new LocationConfig(barrelBlock.getWorld().getName(),
                 barrelBlock.getX(), barrelBlock.getY(), barrelBlock.getZ(), 0f, 0f));
         configManager.saveBarrels();
-        sender.sendMessage(ChatColor.GREEN + "Added barrel #" + (configManager.getBarrels().size() - 1)
-                + " at " + barrelBlock.getX() + ", " + barrelBlock.getY() + ", " + barrelBlock.getZ() + ".");
+        sender.sendMessage(messages.msg("barrel.added",
+                Placeholder.unparsed("index", String.valueOf(configManager.getBarrels().size() - 1)),
+                Placeholder.unparsed("x", String.valueOf(barrelBlock.getX())),
+                Placeholder.unparsed("y", String.valueOf(barrelBlock.getY())),
+                Placeholder.unparsed("z", String.valueOf(barrelBlock.getZ()))));
         return true;
     }
 
@@ -82,12 +88,13 @@ public class BarrelCommands implements SubCommand {
         try {
             int index = Integer.parseInt(args[1]);
             if (index < 0 || index >= configManager.getBarrels().size()) {
-                sender.sendMessage(ChatColor.RED + "Invalid barrel index.");
+                sender.sendMessage(messages.msg("barrel.invalid-index"));
                 return true;
             }
             configManager.getBarrels().remove(index);
             configManager.saveBarrels();
-            sender.sendMessage(ChatColor.GREEN + "Removed barrel #" + index + ".");
+            sender.sendMessage(messages.msg("barrel.removed",
+                    Placeholder.unparsed("index", String.valueOf(index))));
             return true;
         } catch (NumberFormatException e) {
             return false;

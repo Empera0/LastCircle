@@ -1,11 +1,11 @@
 package org.empera.circle.gui;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.empera.circle.i18n.Messages;
 
 import java.util.Arrays;
 
@@ -27,7 +27,7 @@ public final class MenuItems {
         return item;
     }
 
-    public static ItemStack back() {
-        return of(Material.ARROW, Component.text("Geri", NamedTextColor.GRAY));
+    public static ItemStack back(Messages messages) {
+        return of(Material.ARROW, messages.msg("gui.back"));
     }
 }

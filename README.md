@@ -24,6 +24,10 @@ takımın renk bloğuna basan oyuncu anında elenir.** Son hayatta kalan takım 
   aktif kit seçilir ve maç başında herkese verilir.
 - **İstatistik altyapısı** — kill/galibiyet/maç olayları `StatsSink` arayüzünden akar; şimdilik
   konsola yazılır, ileride hub veritabanına yazan implementasyonla değiştirilecek şekilde tasarlandı.
+- **11 dil desteği** — İngilizce (varsayılan), Türkçe, Çince, İspanyolca, Hintçe, Portekizce,
+  Rusça, Japonca, Korece, Bengalce, Fransızca. Tüm oyuncu mesajları ve GUI metinleri
+  `plugins/LastCircle/lang/` klasöründeki dosyalardan gelir; renkler MiniMessage etiketleriyle
+  çeviri dosyasının içindedir.
 - **Envanter GUI** — `/circle menu` ile tüm kurulum (arena, takım, varil, kit, lobi, maç)
   komut yazmadan yapılabilir; isim girişleri sohbet üzerinden alınır.
 - **PvP ve bağlantı desteği** — PvP ölümleri elemeye sayılır; maç ortasında düşen oyuncu
@@ -81,6 +85,7 @@ Tüm izinlerin varsayılanı `op`'tur (`join` hariç — herkes kullanabilir).
 `plugins/LastCircle/config.yml`:
 
 ```yaml
+language: en                   # dil: en, tr, zh, es, hi, pt, ru, ja, ko, bn, fr
 countdown-seconds: 10          # maç başı geri sayım
 barrel-interval-seconds: 60    # varil dalgası aralığı
 items-per-barrel: 4            # varil başına eşya

@@ -1,7 +1,7 @@
 package org.empera.circle.gui;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -27,7 +27,7 @@ public class ArenaEditMenu implements Menu {
 
     @Override
     public Component title() {
-        return Component.text("Arena: " + arenaName, NamedTextColor.GOLD);
+        return services.t("gui.arena.edit-title", Placeholder.unparsed("name", arenaName));
     }
 
     @Override
@@ -41,26 +41,29 @@ public class ArenaEditMenu implements Menu {
         if (arena == null) {
             return;
         }
-        inventory.setItem(0, MenuItems.back());
+        inventory.setItem(0, MenuItems.back(services.messages()));
         inventory.setItem(10, MenuItems.of(Material.COMPASS,
-                Component.text("Origin'i buraya ayarla", NamedTextColor.AQUA),
-                Component.text(arena.getOrigin() == null ? "Henüz ayarlanmadı"
-                        : "Ayarlı: " + describe(arena.getOrigin()), NamedTextColor.GRAY)));
+                services.t("gui.arena.set-origin"),
+                arena.getOrigin() == null
+                        ? services.t("gui.arena.origin-state-unset")
+                        : services.t("gui.arena.origin-state-set",
+                        Placeholder.unparsed("coords", describe(arena.getOrigin())))));
         inventory.setItem(12, MenuItems.of(Material.PAPER,
-                Component.text("Şema seç", NamedTextColor.AQUA),
-                Component.text("Şu an: " + (arena.getSchematicFile() == null ? "yok" : arena.getSchematicFile()),
-                        NamedTextColor.GRAY)));
+                services.t("gui.arena.pick-schematic"),
+                services.t("gui.arena.pick-schematic-current", Placeholder.unparsed("current",
+                        arena.getSchematicFile() == null ? services.messages().raw("gui.none") : arena.getSchematicFile()))));
         inventory.setItem(14, MenuItems.of(Material.PISTON,
-                Component.text("Şemayı yapıştır (reset)", NamedTextColor.YELLOW),
-                Component.text("Arenayı world'e yapıştırır", NamedTextColor.GRAY)));
+                services.t("gui.arena.paste"), services.t("gui.arena.paste-lore")));
+        ArenaConfig.BorderConfig border = arena.getBorder();
         inventory.setItem(16, MenuItems.of(Material.SHIELD,
-                Component.text("Border ayarla", NamedTextColor.AQUA),
-                Component.text(arena.getBorder() == null ? "Henüz ayarlanmadı"
-                                : String.format("%.0f -> %.0f blok", arena.getBorder().initialSize(), arena.getBorder().finalSize()),
-                        NamedTextColor.GRAY),
-                Component.text("Merkez: bulunduğun nokta olur", NamedTextColor.GRAY)));
-        inventory.setItem(22, MenuItems.of(Material.BARRIER,
-                Component.text("Arenayı sil", NamedTextColor.RED)));
+                services.t("gui.arena.border"),
+                border == null
+                        ? services.t("gui.arena.border-state-unset")
+                        : services.t("gui.arena.border-state-set",
+                        Placeholder.unparsed("initial", String.format("%.0f", border.initialSize())),
+                        Placeholder.unparsed("final", String.format("%.0f", border.finalSize()))),
+                services.t("gui.arena.border-center-lore")));
+        inventory.setItem(22, MenuItems.of(Material.BARRIER, services.t("gui.arena.delete")));
     }
 
     private String describe(LocationConfig location) {
@@ -79,45 +82,47 @@ public class ArenaEditMenu implements Menu {
             case 10 -> {
                 arena.setOrigin(LocationConfig.fromBukkit(player.getLocation()));
                 services.config().saveArenas();
-                player.sendMessage(Component.text("Origin ayarlandı.", NamedTextColor.GREEN));
+                player.sendMessage(services.t("arena.origin-set", Placeholder.unparsed("name", arenaName)));
                 manager.refresh(player);
             }
             case 12 -> manager.open(player, new SchematicPickerMenu(services, arenaName));
             case 14 -> {
                 try {
                     services.arenas().pasteArena(arena);
-                    player.sendMessage(Component.text("Arena yapıştırıldı.", NamedTextColor.GREEN));
+                    player.sendMessage(services.t("arena.pasted", Placeholder.unparsed("name", arenaName)));
                 } catch (IOException | IllegalStateException e) {
-                    player.sendMessage(Component.text("Yapıştırma başarısız: " + e.getMessage(), NamedTextColor.RED));
+                    player.sendMessage(services.t("arena.paste-failed",
+                            Placeholder.unparsed("error", String.valueOf(e.getMessage()))));
                 }
             }
-            case 16 -> services.prompt().ask(player,
-                    "Border ayarlarını yaz: <başlangıçÇap> <bitişÇap> <gecikmeSn> <süreSn> (örn: 200 20 60 300)",
-                    input -> {
-                        String[] parts = input.trim().split("\\s+");
-                        if (parts.length < 4) {
-                            player.sendMessage(Component.text("4 sayı gerekli, iptal edildi.", NamedTextColor.RED));
-                            manager.open(player, this);
-                            return;
-                        }
-                        try {
-                            arena.setBorder(new ArenaConfig.BorderConfig(
-                                    player.getLocation().getX(), player.getLocation().getZ(),
-                                    Double.parseDouble(parts[0]), Double.parseDouble(parts[1]),
-                                    Integer.parseInt(parts[2]), Integer.parseInt(parts[3])));
-                            services.config().saveArenas();
-                            player.sendMessage(Component.text("Border ayarlandı (merkez: bulunduğun nokta).", NamedTextColor.GREEN));
-                        } catch (NumberFormatException e) {
-                            player.sendMessage(Component.text("Sayılar okunamadı, iptal edildi.", NamedTextColor.RED));
-                        }
-                        manager.open(player, this);
-                    });
-            case 22 -> manager.open(player, new ConfirmMenu(
-                    Component.text("'" + arenaName + "' arenası silinsin mi?", NamedTextColor.RED),
+            case 16 -> services.prompt().ask(player, "gui.arena.prompt-border", input -> {
+                String[] parts = input.trim().split("\\s+");
+                if (parts.length < 4) {
+                    player.sendMessage(services.t("gui.arena.border-invalid"));
+                    manager.open(player, this);
+                    return;
+                }
+                try {
+                    arena.setBorder(new ArenaConfig.BorderConfig(
+                            player.getLocation().getX(), player.getLocation().getZ(),
+                            Double.parseDouble(parts[0]), Double.parseDouble(parts[1]),
+                            Integer.parseInt(parts[2]), Integer.parseInt(parts[3])));
+                    services.config().saveArenas();
+                    player.sendMessage(services.t("arena.border-set",
+                            Placeholder.unparsed("name", arenaName),
+                            Placeholder.unparsed("initial", parts[0]), Placeholder.unparsed("final", parts[1]),
+                            Placeholder.unparsed("delay", parts[2]), Placeholder.unparsed("duration", parts[3])));
+                } catch (NumberFormatException e) {
+                    player.sendMessage(services.t("gui.arena.border-invalid"));
+                }
+                manager.open(player, this);
+            });
+            case 22 -> manager.open(player, new ConfirmMenu(services.messages(),
+                    services.t("gui.arena.confirm-delete", Placeholder.unparsed("name", arenaName)),
                     () -> {
                         services.config().getArenas().remove(arenaName);
                         services.config().saveArenas();
-                        player.sendMessage(Component.text("Arena silindi.", NamedTextColor.YELLOW));
+                        player.sendMessage(services.t("arena.deleted", Placeholder.unparsed("name", arenaName)));
                     },
                     () -> new ArenaListMenu(services)));
             default -> {

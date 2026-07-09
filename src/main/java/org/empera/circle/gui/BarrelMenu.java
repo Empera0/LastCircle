@@ -1,8 +1,9 @@
 package org.empera.circle.gui;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.Inventory;
@@ -23,7 +24,7 @@ public class BarrelMenu implements Menu {
 
     @Override
     public Component title() {
-        return Component.text("Loot Varilleri", NamedTextColor.YELLOW);
+        return services.t("gui.barrel.title");
     }
 
     @Override
@@ -37,16 +38,16 @@ public class BarrelMenu implements Menu {
         for (int i = 0; i < barrels.size() && i < BACK_SLOT; i++) {
             LocationConfig location = barrels.get(i);
             inventory.setItem(i, MenuItems.of(Material.BARREL,
-                    Component.text("Varil #" + i, NamedTextColor.YELLOW),
+                    services.t("gui.barrel.item", Placeholder.unparsed("index", String.valueOf(i))),
                     Component.text(String.format("%s: %.0f, %.0f, %.0f",
-                            location.world(), location.x(), location.y(), location.z()), NamedTextColor.GRAY),
-                    Component.text("Silmek için tıkla", NamedTextColor.RED)));
+                            location.world(), location.x(), location.y(), location.z())),
+                    services.t("gui.barrel.item-delete")));
         }
-        inventory.setItem(BACK_SLOT, MenuItems.back());
+        inventory.setItem(BACK_SLOT, MenuItems.back(services.messages()));
         inventory.setItem(ADD_SLOT, MenuItems.of(Material.LIME_CONCRETE,
-                Component.text("Buraya varil ekle", NamedTextColor.GREEN),
-                Component.text("Bulunduğun bloğa kaydedilir", NamedTextColor.GRAY),
-                Component.text("Baktığın bloğa eklemek için: /circle barrel add", NamedTextColor.DARK_GRAY)));
+                services.t("gui.barrel.add"),
+                services.t("gui.barrel.add-lore"),
+                services.t("gui.barrel.add-cmd-hint")));
     }
 
     @Override
@@ -56,12 +57,14 @@ public class BarrelMenu implements Menu {
             return;
         }
         if (slot == ADD_SLOT) {
-            org.bukkit.block.Block block = player.getLocation().getBlock();
+            Block block = player.getLocation().getBlock();
             services.config().getBarrels().add(new LocationConfig(block.getWorld().getName(),
                     block.getX(), block.getY(), block.getZ(), 0f, 0f));
             services.config().saveBarrels();
-            player.sendMessage(Component.text("Varil konumu eklendi: "
-                    + block.getX() + ", " + block.getY() + ", " + block.getZ(), NamedTextColor.GREEN));
+            player.sendMessage(services.t("gui.barrel.added",
+                    Placeholder.unparsed("x", String.valueOf(block.getX())),
+                    Placeholder.unparsed("y", String.valueOf(block.getY())),
+                    Placeholder.unparsed("z", String.valueOf(block.getZ()))));
             manager.refresh(player);
             return;
         }
@@ -70,13 +73,13 @@ public class BarrelMenu implements Menu {
             return;
         }
         int index = slot;
-        manager.open(player, new ConfirmMenu(
-                Component.text("Varil #" + index + " silinsin mi?", NamedTextColor.RED),
+        manager.open(player, new ConfirmMenu(services.messages(),
+                services.t("gui.barrel.confirm-delete", Placeholder.unparsed("index", String.valueOf(index))),
                 () -> {
                     if (index < services.config().getBarrels().size()) {
                         services.config().getBarrels().remove(index);
                         services.config().saveBarrels();
-                        player.sendMessage(Component.text("Varil silindi.", NamedTextColor.YELLOW));
+                        player.sendMessage(services.t("gui.barrel.deleted"));
                     }
                 },
                 () -> new BarrelMenu(services)));

@@ -1,21 +1,30 @@
 package org.empera.circle.command;
 
-import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.plugin.java.JavaPlugin;
 import org.empera.circle.config.ConfigManager;
+import org.empera.circle.i18n.Messages;
+import org.empera.circle.kit.KitService;
 import org.empera.circle.team.TeamColorRegistry;
 import org.empera.circle.team.TeamManager;
 
 public class ReloadCommand implements SubCommand {
 
+    private final JavaPlugin plugin;
     private final ConfigManager configManager;
     private final TeamManager teamManager;
     private final TeamColorRegistry colorRegistry;
+    private final KitService kitService;
+    private final Messages messages;
 
-    public ReloadCommand(ConfigManager configManager, TeamManager teamManager, TeamColorRegistry colorRegistry) {
+    public ReloadCommand(JavaPlugin plugin, ConfigManager configManager, TeamManager teamManager,
+                         TeamColorRegistry colorRegistry, KitService kitService, Messages messages) {
+        this.plugin = plugin;
         this.configManager = configManager;
         this.teamManager = teamManager;
         this.colorRegistry = colorRegistry;
+        this.kitService = kitService;
+        this.messages = messages;
     }
 
     @Override
@@ -35,10 +44,13 @@ public class ReloadCommand implements SubCommand {
 
     @Override
     public boolean execute(CommandSender sender, String[] args) {
+        plugin.reloadConfig();
         configManager.loadAll();
         teamManager.reload();
         colorRegistry.reload();
-        sender.sendMessage(ChatColor.GREEN + "LastCircle yapılandırması yeniden yüklendi.");
+        kitService.load();
+        messages.load();
+        sender.sendMessage(messages.msg("reload.done"));
         return true;
     }
 }

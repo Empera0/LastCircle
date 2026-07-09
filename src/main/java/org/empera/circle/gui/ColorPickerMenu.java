@@ -2,6 +2,7 @@ package org.empera.circle.gui;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -50,7 +51,7 @@ public class ColorPickerMenu implements Menu {
 
     @Override
     public Component title() {
-        return Component.text("Sohbet rengi: " + teamId, NamedTextColor.AQUA);
+        return services.t("gui.team.color-title", Placeholder.unparsed("id", teamId));
     }
 
     @Override
@@ -66,9 +67,9 @@ public class ColorPickerMenu implements Menu {
             boolean selected = team != null && team.getColor().equals(color);
             inventory.setItem(i, MenuItems.of(COLOR_ICONS.get(color),
                     Component.text(NamedTextColor.NAMES.keyOrThrow(color), color),
-                    Component.text(selected ? "✔ şu anki renk" : "Seçmek için tıkla", NamedTextColor.GRAY)));
+                    services.t(selected ? "gui.team.color-current" : "gui.click-select")));
         }
-        inventory.setItem(BACK_SLOT, MenuItems.back());
+        inventory.setItem(BACK_SLOT, MenuItems.back(services.messages()));
     }
 
     @Override
@@ -86,8 +87,10 @@ public class ColorPickerMenu implements Menu {
             team.setColor(color);
             services.config().saveTeams();
             services.teams().reload();
-            player.sendMessage(Component.text("Takım rengi ayarlandı: ", NamedTextColor.GREEN)
-                    .append(Component.text(NamedTextColor.NAMES.keyOrThrow(color), color)));
+            player.sendMessage(services.t("team.chat-color-set",
+                    Placeholder.unparsed("team", team.getDisplayName()),
+                    Placeholder.component("color",
+                            Component.text(NamedTextColor.NAMES.keyOrThrow(color), color))));
         }
         manager.open(player, new TeamEditMenu(services, teamId));
     }

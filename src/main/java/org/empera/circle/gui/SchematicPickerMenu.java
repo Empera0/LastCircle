@@ -2,6 +2,7 @@ package org.empera.circle.gui;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -27,7 +28,7 @@ public class SchematicPickerMenu implements Menu {
 
     @Override
     public Component title() {
-        return Component.text("Şema seç: " + arenaName, NamedTextColor.GOLD);
+        return services.t("gui.arena.schematic-title", Placeholder.unparsed("name", arenaName));
     }
 
     @Override
@@ -50,15 +51,15 @@ public class SchematicPickerMenu implements Menu {
         List<String> files = schematicFiles();
         if (files.isEmpty()) {
             inventory.setItem(22, MenuItems.of(Material.BARRIER,
-                    Component.text("Şema dosyası yok", NamedTextColor.RED),
-                    Component.text("plugins/LastCircle/schematics/ içine .schem koy", NamedTextColor.GRAY)));
+                    services.t("gui.arena.schematic-none"),
+                    services.t("gui.arena.schematic-none-lore")));
         }
         for (int i = 0; i < files.size() && i < BACK_SLOT; i++) {
             inventory.setItem(i, MenuItems.of(Material.PAPER,
                     Component.text(files.get(i), NamedTextColor.AQUA),
-                    Component.text("Seçmek için tıkla", NamedTextColor.GRAY)));
+                    services.t("gui.click-select")));
         }
-        inventory.setItem(BACK_SLOT, MenuItems.back());
+        inventory.setItem(BACK_SLOT, MenuItems.back(services.messages()));
     }
 
     @Override
@@ -75,7 +76,8 @@ public class SchematicPickerMenu implements Menu {
         if (arena != null) {
             arena.setSchematicFile(files.get(slot));
             services.config().saveArenas();
-            player.sendMessage(Component.text("Şema seçildi: " + files.get(slot), NamedTextColor.GREEN));
+            player.sendMessage(services.t("gui.arena.schematic-selected",
+                    Placeholder.unparsed("file", files.get(slot))));
         }
         manager.open(player, new ArenaEditMenu(services, arenaName));
     }

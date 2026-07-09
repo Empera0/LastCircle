@@ -1,13 +1,13 @@
 package org.empera.circle.game;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 import org.empera.circle.config.ConfigManager;
+import org.empera.circle.i18n.Messages;
 import org.empera.circle.team.TeamManager;
 
 /**
@@ -23,16 +23,18 @@ public class AutoStarter {
     private final ConfigManager configManager;
     private final TeamManager teamManager;
     private final GameManager gameManager;
+    private final Messages messages;
 
     private BukkitTask checkTask;
     private BukkitTask countdownTask;
 
     public AutoStarter(JavaPlugin plugin, ConfigManager configManager, TeamManager teamManager,
-                       GameManager gameManager) {
+                       GameManager gameManager, Messages messages) {
         this.plugin = plugin;
         this.configManager = configManager;
         this.teamManager = teamManager;
         this.gameManager = gameManager;
+        this.messages = messages;
     }
 
     public void enable() {
@@ -83,14 +85,15 @@ public class AutoStarter {
 
     private void beginCountdown() {
         int delaySeconds = Math.max(5, plugin.getConfig().getInt("auto-start.delay-seconds", 30));
-        Bukkit.broadcast(Component.text("Yeni maç " + delaySeconds + " saniye içinde başlıyor!", NamedTextColor.GREEN));
+        Bukkit.broadcast(messages.msg("autostart.announce",
+                Placeholder.unparsed("seconds", String.valueOf(delaySeconds))));
         countdownTask = Bukkit.getScheduler().runTaskTimer(plugin, new Runnable() {
             private int remaining = delaySeconds;
 
             @Override
             public void run() {
                 if (gameManager.getState() != GameState.WAITING || eligibleTeams() < minTeams()) {
-                    Bukkit.broadcast(Component.text("Otomatik başlatma iptal edildi (yetersiz takım).", NamedTextColor.RED));
+                    Bukkit.broadcast(messages.msg("autostart.cancelled"));
                     cancelCountdown();
                     return;
                 }
@@ -99,12 +102,13 @@ public class AutoStarter {
                     cancelCountdown();
                     String arena = arenaName();
                     if (arena == null || !gameManager.start(arena)) {
-                        Bukkit.broadcast(Component.text("Otomatik başlatma başarısız — arena ayarlarını kontrol edin.", NamedTextColor.RED));
+                        Bukkit.broadcast(messages.msg("autostart.failed"));
                     }
                     return;
                 }
                 if (remaining <= 5 || remaining == 10 || remaining % 30 == 0) {
-                    Bukkit.broadcast(Component.text("Maç " + remaining + " saniye içinde başlıyor...", NamedTextColor.YELLOW));
+                    Bukkit.broadcast(messages.msg("autostart.countdown",
+                            Placeholder.unparsed("seconds", String.valueOf(remaining))));
                     for (Player online : Bukkit.getOnlinePlayers()) {
                         online.playSound(online.getLocation(), Sound.UI_BUTTON_CLICK, 0.6f, 1.4f);
                     }

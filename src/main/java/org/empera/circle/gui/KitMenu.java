@@ -2,6 +2,7 @@ package org.empera.circle.gui;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -23,7 +24,7 @@ public class KitMenu implements Menu {
 
     @Override
     public Component title() {
-        return Component.text("Kitler", NamedTextColor.LIGHT_PURPLE);
+        return services.t("gui.kit.title");
     }
 
     @Override
@@ -44,15 +45,15 @@ public class KitMenu implements Menu {
             boolean isActive = name.equals(active);
             inventory.setItem(i, MenuItems.of(isActive ? Material.ENDER_CHEST : Material.CHEST,
                     Component.text(name, isActive ? NamedTextColor.GREEN : NamedTextColor.WHITE),
-                    Component.text(isActive ? "✔ aktif kit" : "Sol tık: aktif kit yap", NamedTextColor.GRAY),
-                    Component.text("Shift+sol tık: üzerinde dene", NamedTextColor.GRAY),
-                    Component.text("Sağ tık: sil", NamedTextColor.RED)));
+                    services.t(isActive ? "gui.kit.active" : "gui.kit.select-hint"),
+                    services.t("gui.kit.try-hint"),
+                    services.t("gui.kit.delete-hint")));
         }
-        inventory.setItem(BACK_SLOT, MenuItems.back());
+        inventory.setItem(BACK_SLOT, MenuItems.back(services.messages()));
         inventory.setItem(NEW_SLOT, MenuItems.of(Material.LIME_CONCRETE,
-                Component.text("Yeni kit kaydet", NamedTextColor.GREEN),
-                Component.text("Şu anki envanterin (zırh dahil) kaydedilir", NamedTextColor.GRAY),
-                Component.text("İsim sohbetten girilir", NamedTextColor.GRAY)));
+                services.t("gui.kit.new"),
+                services.t("gui.kit.new-lore"),
+                services.t("gui.kit.new-lore2")));
     }
 
     @Override
@@ -62,10 +63,10 @@ public class KitMenu implements Menu {
             return;
         }
         if (slot == NEW_SLOT) {
-            services.prompt().ask(player, "Yeni kitin adını yaz:", input -> {
+            services.prompt().ask(player, "gui.kit.prompt-name", input -> {
                 String name = input.split("\\s+")[0];
                 services.kit().saveKit(name, player);
-                player.sendMessage(Component.text("Envanterin '" + name + "' kiti olarak kaydedildi.", NamedTextColor.GREEN));
+                player.sendMessage(services.t("kit.saved", Placeholder.unparsed("name", name)));
                 manager.open(player, this);
             });
             return;
@@ -76,11 +77,11 @@ public class KitMenu implements Menu {
         }
         String name = names.get(slot);
         if (click == ClickType.RIGHT) {
-            manager.open(player, new ConfirmMenu(
-                    Component.text("'" + name + "' kiti silinsin mi?", NamedTextColor.RED),
+            manager.open(player, new ConfirmMenu(services.messages(),
+                    services.t("gui.kit.confirm-delete", Placeholder.unparsed("name", name)),
                     () -> {
                         services.kit().deleteKit(name);
-                        player.sendMessage(Component.text("Kit silindi: " + name, NamedTextColor.YELLOW));
+                        player.sendMessage(services.t("kit.deleted", Placeholder.unparsed("name", name)));
                     },
                     () -> new KitMenu(services)));
             return;
@@ -88,11 +89,11 @@ public class KitMenu implements Menu {
         if (click == ClickType.SHIFT_LEFT) {
             player.getInventory().clear();
             services.kit().applyKit(name, player);
-            player.sendMessage(Component.text("'" + name + "' kiti üzerine giydirildi (deneme).", NamedTextColor.GREEN));
+            player.sendMessage(services.t("kit.tried", Placeholder.unparsed("name", name)));
             return;
         }
         services.kit().setActiveKit(name);
-        player.sendMessage(Component.text("Aktif kit: " + name, NamedTextColor.GREEN));
+        player.sendMessage(services.t("kit.selected", Placeholder.unparsed("name", name)));
         manager.refresh(player);
     }
 }

@@ -1,6 +1,5 @@
 package org.empera.circle.command;
 
-import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.empera.circle.gui.GuiServices;
@@ -35,7 +34,7 @@ public class MenuCommand implements SubCommand {
     @Override
     public boolean execute(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(ChatColor.RED + "Only players can open the menu.");
+            sender.sendMessage(services.messages().msg("general.players-only"));
             return true;
         }
         menuManager.open(player, new MainMenu(services));

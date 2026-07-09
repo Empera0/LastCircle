@@ -1,7 +1,7 @@
 package org.empera.circle.gui;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -26,7 +26,7 @@ public class MatchMenu implements Menu {
 
     @Override
     public Component title() {
-        return Component.text("Maç Kontrolü", NamedTextColor.GREEN);
+        return services.t("gui.match.title");
     }
 
     @Override
@@ -46,20 +46,22 @@ public class MatchMenu implements Menu {
 
     @Override
     public void populate(Inventory inventory, Player viewer) {
-        inventory.setItem(BACK_SLOT, MenuItems.back());
+        inventory.setItem(BACK_SLOT, MenuItems.back(services.messages()));
         inventory.setItem(STATUS_SLOT, MenuItems.of(Material.CLOCK,
-                Component.text("Durum", NamedTextColor.GOLD),
-                Component.text("Durum: " + services.game().getState(), NamedTextColor.GRAY),
-                Component.text("Geçen süre: " + services.game().getElapsedSeconds() + "sn", NamedTextColor.GRAY),
-                Component.text("Canlı takım: " + services.teams().countTeamsWithAlivePlayers(), NamedTextColor.GRAY)));
+                services.t("gui.match.status"),
+                services.t("gui.match.status-state",
+                        Placeholder.unparsed("state", services.game().getState().name())),
+                services.t("gui.match.status-elapsed",
+                        Placeholder.unparsed("seconds", String.valueOf(services.game().getElapsedSeconds()))),
+                services.t("gui.match.status-teams",
+                        Placeholder.unparsed("count", String.valueOf(services.teams().countTeamsWithAlivePlayers())))));
         List<ArenaConfig> arenas = readyArenas();
         for (int i = 0; i < arenas.size() && FIRST_ARENA_SLOT + i < STOP_SLOT - 1; i++) {
             inventory.setItem(FIRST_ARENA_SLOT + i, MenuItems.of(Material.EMERALD,
-                    Component.text("Başlat: " + arenas.get(i).getName(), NamedTextColor.GREEN),
-                    Component.text("Bu arenada maç başlatır", NamedTextColor.GRAY)));
+                    services.t("gui.match.start", Placeholder.unparsed("arena", arenas.get(i).getName())),
+                    services.t("gui.match.start-lore")));
         }
-        inventory.setItem(STOP_SLOT, MenuItems.of(Material.REDSTONE_BLOCK,
-                Component.text("Maçı durdur", NamedTextColor.RED)));
+        inventory.setItem(STOP_SLOT, MenuItems.of(Material.REDSTONE_BLOCK, services.t("gui.match.stop")));
     }
 
     @Override
@@ -70,7 +72,7 @@ public class MatchMenu implements Menu {
         }
         if (slot == STOP_SLOT) {
             services.game().stop();
-            player.sendMessage(Component.text("Maç durduruldu.", NamedTextColor.YELLOW));
+            player.sendMessage(services.t("match.stopped"));
             manager.refresh(player);
             return;
         }
@@ -79,10 +81,10 @@ public class MatchMenu implements Menu {
         if (index >= 0 && index < arenas.size()) {
             String arenaName = arenas.get(index).getName();
             if (services.game().start(arenaName)) {
-                player.sendMessage(Component.text("Maç '" + arenaName + "' arenasında başlatıldı.", NamedTextColor.GREEN));
+                player.sendMessage(services.t("match.started", Placeholder.unparsed("arena", arenaName)));
                 player.closeInventory();
             } else {
-                player.sendMessage(Component.text("Maç başlatılamadı (devam eden maç veya eksik ayar).", NamedTextColor.RED));
+                player.sendMessage(services.t("match.start-failed", Placeholder.unparsed("arena", arenaName)));
             }
         }
     }

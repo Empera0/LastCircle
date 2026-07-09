@@ -2,6 +2,7 @@ package org.empera.circle.gui;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -24,7 +25,7 @@ public class ArenaListMenu implements Menu {
 
     @Override
     public Component title() {
-        return Component.text("Arenalar", NamedTextColor.GOLD);
+        return services.t("gui.arena.list-title");
     }
 
     @Override
@@ -36,6 +37,10 @@ public class ArenaListMenu implements Menu {
         return new ArrayList<>(services.config().getArenas().values());
     }
 
+    private String setOrNone(boolean set) {
+        return services.messages().raw(set ? "gui.set" : "gui.none");
+    }
+
     @Override
     public void populate(Inventory inventory, Player viewer) {
         List<ArenaConfig> arenas = arenas();
@@ -43,15 +48,15 @@ public class ArenaListMenu implements Menu {
             ArenaConfig arena = arenas.get(i);
             inventory.setItem(i, MenuItems.of(Material.MAP,
                     Component.text(arena.getName(), NamedTextColor.GOLD),
-                    Component.text("Şema: " + (arena.getSchematicFile() == null ? "yok" : arena.getSchematicFile()), NamedTextColor.GRAY),
-                    Component.text("Origin: " + (arena.getOrigin() == null ? "yok" : "ayarlı"), NamedTextColor.GRAY),
-                    Component.text("Border: " + (arena.getBorder() == null ? "yok" : "ayarlı"), NamedTextColor.GRAY),
-                    Component.text("Düzenlemek için tıkla", NamedTextColor.YELLOW)));
+                    services.t("gui.arena.lore-schematic", Placeholder.unparsed("value",
+                            arena.getSchematicFile() == null ? setOrNone(false) : arena.getSchematicFile())),
+                    services.t("gui.arena.lore-origin", Placeholder.unparsed("value", setOrNone(arena.getOrigin() != null))),
+                    services.t("gui.arena.lore-border", Placeholder.unparsed("value", setOrNone(arena.getBorder() != null))),
+                    services.t("gui.click-edit")));
         }
-        inventory.setItem(BACK_SLOT, MenuItems.back());
+        inventory.setItem(BACK_SLOT, MenuItems.back(services.messages()));
         inventory.setItem(NEW_SLOT, MenuItems.of(Material.LIME_CONCRETE,
-                Component.text("Yeni Arena", NamedTextColor.GREEN),
-                Component.text("Sohbetten isim girilir", NamedTextColor.GRAY)));
+                services.t("gui.arena.new"), services.t("gui.arena.new-lore")));
     }
 
     @Override
@@ -61,16 +66,16 @@ public class ArenaListMenu implements Menu {
             return;
         }
         if (slot == NEW_SLOT) {
-            services.prompt().ask(player, "Yeni arenanın adını yaz:", input -> {
+            services.prompt().ask(player, "gui.arena.prompt-name", input -> {
                 String name = input.split("\\s+")[0];
                 if (services.config().getArenas().containsKey(name)) {
-                    player.sendMessage(Component.text("'" + name + "' zaten var.", NamedTextColor.RED));
+                    player.sendMessage(services.t("arena.exists", Placeholder.unparsed("name", name)));
                     manager.open(player, this);
                     return;
                 }
                 services.config().getArenas().put(name, new ArenaConfig(name));
                 services.config().saveArenas();
-                player.sendMessage(Component.text("Arena '" + name + "' oluşturuldu.", NamedTextColor.GREEN));
+                player.sendMessage(services.t("arena.created", Placeholder.unparsed("name", name)));
                 manager.open(player, new ArenaEditMenu(services, name));
             });
             return;
