@@ -6,16 +6,21 @@ import org.empera.circle.barrel.BarrelSpawner;
 import org.empera.circle.command.ArenaCommands;
 import org.empera.circle.command.BarrelCommands;
 import org.empera.circle.command.CircleCommand;
+import org.empera.circle.command.KitCommand;
+import org.empera.circle.command.LobbyCommand;
 import org.empera.circle.command.MatchCommands;
 import org.empera.circle.command.MenuCommand;
 import org.empera.circle.command.ReloadCommand;
 import org.empera.circle.command.TeamCommands;
 import org.empera.circle.config.ConfigManager;
+import org.empera.circle.game.AutoStarter;
 import org.empera.circle.game.BorderController;
 import org.empera.circle.game.GameManager;
+import org.empera.circle.game.LobbyService;
 import org.empera.circle.gui.ChatPrompt;
 import org.empera.circle.gui.GuiServices;
 import org.empera.circle.gui.MenuManager;
+import org.empera.circle.kit.KitService;
 import org.empera.circle.listener.ColorDeathListener;
 import org.empera.circle.listener.CountdownFreezeListener;
 import org.empera.circle.listener.PlayerConnectionListener;
@@ -28,6 +33,7 @@ public final class CircleMain extends JavaPlugin {
 
     private BarrelSpawner barrelSpawner;
     private CircleScoreboard scoreboard;
+    private AutoStarter autoStarter;
 
     @Override
     public void onEnable() {
@@ -39,7 +45,11 @@ public final class CircleMain extends JavaPlugin {
         TeamColorRegistry teamColorRegistry = new TeamColorRegistry(configManager, teamManager);
         ArenaManager arenaManager = new ArenaManager(this);
         BorderController borderController = new BorderController(this);
-        GameManager gameManager = new GameManager(this, configManager, teamManager, arenaManager, borderController);
+        LobbyService lobbyService = new LobbyService(this);
+        KitService kitService = new KitService(this);
+        GameManager gameManager = new GameManager(this, configManager, teamManager, arenaManager,
+                borderController, lobbyService, kitService);
+        autoStarter = new AutoStarter(this, configManager, teamManager, gameManager);
         scoreboard = new CircleScoreboard(this, teamManager, gameManager);
         barrelSpawner = new BarrelSpawner(this, configManager, gameManager);
         gameManager.setLifecycleHooks(
@@ -55,7 +65,7 @@ public final class CircleMain extends JavaPlugin {
         MenuManager menuManager = new MenuManager();
         ChatPrompt chatPrompt = new ChatPrompt(this);
         GuiServices guiServices = new GuiServices(this, configManager, teamManager, teamColorRegistry,
-                arenaManager, gameManager, chatPrompt);
+                arenaManager, gameManager, chatPrompt, lobbyService, kitService);
 
         getServer().getPluginManager().registerEvents(
                 new ColorDeathListener(gameManager, teamManager, teamColorRegistry), this);
@@ -74,6 +84,8 @@ public final class CircleMain extends JavaPlugin {
         circleCommand.register(new BarrelCommands(configManager));
         circleCommand.register(new ReloadCommand(configManager, teamManager, teamColorRegistry));
         circleCommand.register(new MenuCommand(menuManager, guiServices));
+        circleCommand.register(new LobbyCommand(lobbyService));
+        circleCommand.register(new KitCommand(kitService));
         circleCommand.register(new MatchCommands(gameManager, configManager, MatchCommands.Mode.START));
         circleCommand.register(new MatchCommands(gameManager, configManager, MatchCommands.Mode.STOP));
 
@@ -82,10 +94,15 @@ public final class CircleMain extends JavaPlugin {
             command.setExecutor(circleCommand);
             command.setTabCompleter(circleCommand);
         }
+
+        autoStarter.enable();
     }
 
     @Override
     public void onDisable() {
+        if (autoStarter != null) {
+            autoStarter.disable();
+        }
         if (barrelSpawner != null) {
             barrelSpawner.stop();
         }

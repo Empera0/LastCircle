@@ -48,6 +48,18 @@ public class MainMenu implements Menu {
                     Component.text("Maç", NamedTextColor.GREEN),
                     Component.text("Maçı başlat/durdur", NamedTextColor.GRAY)));
         }
+        if (viewer.hasPermission("lastcircle.command.kit")) {
+            inventory.setItem(20, MenuItems.of(Material.CHEST,
+                    Component.text("Başlangıç Kiti", NamedTextColor.LIGHT_PURPLE),
+                    Component.text("Şu anki envanterini kit olarak kaydeder", NamedTextColor.GRAY),
+                    Component.text(services.kit().exists() ? "✔ kayıtlı kit var" : "Henüz kit yok", NamedTextColor.GRAY)));
+        }
+        if (viewer.hasPermission("lastcircle.command.lobby")) {
+            inventory.setItem(24, MenuItems.of(Material.RED_BED,
+                    Component.text("Lobi", NamedTextColor.AQUA),
+                    Component.text("Bulunduğun noktayı lobi yapar", NamedTextColor.GRAY),
+                    Component.text(services.lobby().isSet() ? "✔ lobi ayarlı" : "Henüz ayarlanmadı", NamedTextColor.GRAY)));
+        }
     }
 
     @Override
@@ -71,6 +83,20 @@ public class MainMenu implements Menu {
             case 16 -> {
                 if (player.hasPermission("lastcircle.command.match")) {
                     manager.open(player, new MatchMenu(services));
+                }
+            }
+            case 20 -> {
+                if (player.hasPermission("lastcircle.command.kit")) {
+                    services.kit().saveFrom(player);
+                    player.sendMessage(Component.text("Envanterin başlangıç kiti olarak kaydedildi.", NamedTextColor.GREEN));
+                    manager.refresh(player);
+                }
+            }
+            case 24 -> {
+                if (player.hasPermission("lastcircle.command.lobby")) {
+                    services.lobby().setLobby(player.getLocation());
+                    player.sendMessage(Component.text("Lobi konumu ayarlandı.", NamedTextColor.GREEN));
+                    manager.refresh(player);
                 }
             }
             default -> {

@@ -33,3 +33,9 @@ permissions:
   lastcircle.menu:
     description: Open the LastCircle configuration GUI.
     default: op
+  lastcircle.command.kit:
+    description: Save/give the LastCircle starting kit.
+    default: op
+  lastcircle.command.lobby:
+    description: Set or teleport to the LastCircle lobby.
+    default: op

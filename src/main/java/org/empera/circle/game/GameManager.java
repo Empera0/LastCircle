@@ -21,6 +21,7 @@ import org.empera.circle.config.ArenaConfig;
 import org.empera.circle.config.ConfigManager;
 import org.empera.circle.config.LocationConfig;
 import org.empera.circle.config.TeamConfig;
+import org.empera.circle.kit.KitService;
 import org.empera.circle.team.CircleTeam;
 import org.empera.circle.team.TeamManager;
 
@@ -42,23 +43,29 @@ public class GameManager {
     private final TeamManager teamManager;
     private final ArenaManager arenaManager;
     private final BorderController borderController;
+    private final LobbyService lobbyService;
+    private final KitService kitService;
 
     private GameState state = GameState.WAITING;
     private ArenaConfig activeArena;
     private long matchStartMillis;
     private BukkitTask countdownTask;
+    private BukkitTask finishTask;
     private Runnable onMatchStart = () -> {
     };
     private Runnable onMatchStop = () -> {
     };
 
     public GameManager(JavaPlugin plugin, ConfigManager configManager, TeamManager teamManager,
-                       ArenaManager arenaManager, BorderController borderController) {
+                       ArenaManager arenaManager, BorderController borderController,
+                       LobbyService lobbyService, KitService kitService) {
         this.plugin = plugin;
         this.configManager = configManager;
         this.teamManager = teamManager;
         this.arenaManager = arenaManager;
         this.borderController = borderController;
+        this.lobbyService = lobbyService;
+        this.kitService = kitService;
     }
 
     /**
@@ -152,9 +159,38 @@ public class GameManager {
 
     public void stop() {
         cancelCountdown();
+        cancelFinish();
         borderController.reset();
-        state = GameState.ENDED;
+        if (state == GameState.WAITING) {
+            return;
+        }
+        finishMatch();
+    }
+
+    /**
+     * Post-match teardown shared by manual stop and natural match end: everyone back to the
+     * lobby, arena re-pasted for the next round, state back to WAITING so the auto-starter
+     * (or an admin) can start the next match.
+     */
+    private void finishMatch() {
+        for (CircleTeam team : teamManager.getTeams().values()) {
+            for (UUID memberId : team.getMembers()) {
+                Player player = Bukkit.getPlayer(memberId);
+                if (player != null) {
+                    lobbyService.sendToLobby(player);
+                }
+            }
+        }
+        if (activeArena != null) {
+            try {
+                arenaManager.pasteArena(activeArena);
+            } catch (IOException | IllegalStateException e) {
+                plugin.getLogger().log(Level.SEVERE,
+                        "Failed to reset arena '" + activeArena.getName() + "' after the match", e);
+            }
+        }
         activeArena = null;
+        state = GameState.WAITING;
         onMatchStop.run();
     }
 
@@ -162,6 +198,13 @@ public class GameManager {
         if (countdownTask != null) {
             countdownTask.cancel();
             countdownTask = null;
+        }
+    }
+
+    private void cancelFinish() {
+        if (finishTask != null) {
+            finishTask.cancel();
+            finishTask = null;
         }
     }
 
@@ -176,6 +219,7 @@ public class GameManager {
                 Player player = Bukkit.getPlayer(memberId);
                 if (player != null) {
                     player.setGameMode(GameMode.SURVIVAL);
+                    kitService.apply(player);
                     player.teleport(spawn.toBukkit());
                 }
             }
@@ -260,9 +304,16 @@ public class GameManager {
         borderController.reset();
         if (contenders.isEmpty()) {
             Bukkit.broadcast(Component.text("Maç kazanansız bitti.", NamedTextColor.GRAY));
-            return;
+        } else {
+            celebrateWinner(contenders.get(0));
         }
-        celebrateWinner(contenders.get(0));
+        long delayTicks = 20L * Math.max(0, plugin.getConfig().getInt("post-match-delay-seconds", 10));
+        finishTask = Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            finishTask = null;
+            if (state == GameState.ENDED) {
+                finishMatch();
+            }
+        }, delayTicks);
     }
 
     private void celebrateWinner(CircleTeam winner) {

@@ -2,3 +2,16 @@
 countdown-seconds: 10
 barrel-interval-seconds: 60
 items-per-barrel: 4
+
+# Maç bittikten kaç saniye sonra herkes lobiye ışınlanıp arena resetlenir.
+post-match-delay-seconds: 10
+
+# Otomatik maç başlatma: WAITING durumunda yeterli takım online olduğunda geri sayımla başlar.
+auto-start:
+  enabled: false
+  min-teams: 2
+  delay-seconds: 30
+  # Boş bırakılırsa tek arena varsa o kullanılır.
+  arena: ""
+
+# Lobi konumu /circle lobby set ile buraya yazılır.
