@@ -21,6 +21,7 @@ import org.empera.circle.gui.ChatPrompt;
 import org.empera.circle.gui.GuiServices;
 import org.empera.circle.gui.MenuManager;
 import org.empera.circle.kit.KitService;
+import org.empera.circle.stats.LoggingStatsSink;
 import org.empera.circle.listener.ColorDeathListener;
 import org.empera.circle.listener.CountdownFreezeListener;
 import org.empera.circle.listener.PlayerConnectionListener;
@@ -49,6 +50,9 @@ public final class CircleMain extends JavaPlugin {
         KitService kitService = new KitService(this);
         GameManager gameManager = new GameManager(this, configManager, teamManager, arenaManager,
                 borderController, lobbyService, kitService);
+        // Log-only for now; swap for a database/plugin-message sink when this server joins the
+        // hub network and match stats need to be persisted centrally.
+        gameManager.setStatsSink(new LoggingStatsSink(this));
         autoStarter = new AutoStarter(this, configManager, teamManager, gameManager);
         scoreboard = new CircleScoreboard(this, teamManager, gameManager);
         barrelSpawner = new BarrelSpawner(this, configManager, gameManager);

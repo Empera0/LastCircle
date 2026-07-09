@@ -22,6 +22,7 @@ import org.empera.circle.config.ConfigManager;
 import org.empera.circle.config.LocationConfig;
 import org.empera.circle.config.TeamConfig;
 import org.empera.circle.kit.KitService;
+import org.empera.circle.stats.StatsSink;
 import org.empera.circle.team.CircleTeam;
 import org.empera.circle.team.TeamManager;
 
@@ -55,6 +56,12 @@ public class GameManager {
     };
     private Runnable onMatchStop = () -> {
     };
+    private StatsSink statsSink = new StatsSink() {
+    };
+
+    public void setStatsSink(StatsSink statsSink) {
+        this.statsSink = statsSink;
+    }
 
     public GameManager(JavaPlugin plugin, ConfigManager configManager, TeamManager teamManager,
                        ArenaManager arenaManager, BorderController borderController,
@@ -154,6 +161,7 @@ public class GameManager {
         matchStartMillis = System.currentTimeMillis();
         if (activeArena != null) {
             borderController.apply(activeArena);
+            statsSink.onMatchStart(activeArena.getName());
         }
     }
 
@@ -219,7 +227,7 @@ public class GameManager {
                 Player player = Bukkit.getPlayer(memberId);
                 if (player != null) {
                     player.setGameMode(GameMode.SURVIVAL);
-                    kitService.apply(player);
+                    kitService.applyActive(player);
                     player.teleport(spawn.toBukkit());
                 }
             }
@@ -227,6 +235,10 @@ public class GameManager {
     }
 
     public void eliminate(Player player, EliminationCause cause) {
+        eliminate(player, cause, null);
+    }
+
+    public void eliminate(Player player, EliminationCause cause, Player killer) {
         if (state != GameState.RUNNING) {
             return;
         }
@@ -236,6 +248,7 @@ public class GameManager {
         }
         team.eliminate(player.getUniqueId());
         player.setGameMode(GameMode.SPECTATOR);
+        statsSink.onElimination(player, cause, killer);
 
         player.getWorld().strikeLightningEffect(player.getLocation());
         Bukkit.broadcast(Component.text(player.getName(), team.getColor(), TextDecoration.BOLD)
@@ -302,10 +315,15 @@ public class GameManager {
         }
         state = GameState.ENDED;
         borderController.reset();
+        String arenaName = activeArena != null ? activeArena.getName() : "?";
         if (contenders.isEmpty()) {
             Bukkit.broadcast(Component.text("Maç kazanansız bitti.", NamedTextColor.GRAY));
+            statsSink.onMatchEnd(arenaName, null);
         } else {
-            celebrateWinner(contenders.get(0));
+            CircleTeam winner = contenders.get(0);
+            celebrateWinner(winner);
+            statsSink.onTeamWin(winner.getId(), winner.getMembers());
+            statsSink.onMatchEnd(arenaName, winner.getId());
         }
         long delayTicks = 20L * Math.max(0, plugin.getConfig().getInt("post-match-delay-seconds", 10));
         finishTask = Bukkit.getScheduler().runTaskLater(plugin, () -> {

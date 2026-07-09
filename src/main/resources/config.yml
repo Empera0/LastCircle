@@ -8,7 +8,7 @@ post-match-delay-seconds: 10
 
 # Otomatik maç başlatma: WAITING durumunda yeterli takım online olduğunda geri sayımla başlar.
 auto-start:
-  enabled: false
+  enabled: true
   min-teams: 2
   delay-seconds: 30
   # Boş bırakılırsa tek arena varsa o kullanılır.

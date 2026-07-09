@@ -41,7 +41,7 @@ public class PlayerDeathListener implements Listener {
         if (team == null || !team.isAlive(player.getUniqueId())) {
             return;
         }
-        gameManager.eliminate(player, EliminationCause.COMBAT);
+        gameManager.eliminate(player, EliminationCause.COMBAT, player.getKiller());
     }
 
     @EventHandler

@@ -18,8 +18,12 @@ takımın renk bloğuna basan oyuncu anında elenir.** Son hayatta kalan takım 
 - **Sidebar** — tüm takımlar kendi renkleriyle, canlı oyuncu sayısı ve maç süresi; saniyede bir güncellenir.
 - **Maç akışı** — başlangıç geri sayımı (oyuncular sabitlenir), eleme/kazanma efektleri
   (yıldırım, havai fişek, title), maç sonunda herkes lobiye döner ve arena otomatik sıfırlanır.
-- **Otomatik başlatma** — istenirse yeterli takım online olduğunda maç kendiliğinden başlar.
-- **Başlangıç kiti** — envanterden tek komutla kaydedilir, maç başında herkese verilir.
+- **Otomatik başlatma** — yeterli takım online olduğunda maç kendiliğinden başlar (varsayılan açık);
+  sunucu bir ağın (hub/lobi) oyun sunucusu olarak sürekli döngüde çalışabilir.
+- **Çoklu kit** — envanterden (zırh ve off-hand dahil) istenen sayıda isimli kit kaydedilir,
+  aktif kit seçilir ve maç başında herkese verilir.
+- **İstatistik altyapısı** — kill/galibiyet/maç olayları `StatsSink` arayüzünden akar; şimdilik
+  konsola yazılır, ileride hub veritabanına yazan implementasyonla değiştirilecek şekilde tasarlandı.
 - **Envanter GUI** — `/circle menu` ile tüm kurulum (arena, takım, varil, kit, lobi, maç)
   komut yazmadan yapılabilir; isim girişleri sohbet üzerinden alınır.
 - **PvP ve bağlantı desteği** — PvP ölümleri elemeye sayılır; maç ortasında düşen oyuncu
@@ -46,9 +50,9 @@ takımın renk bloğuna basan oyuncu anında elenir.** Son hayatta kalan takım 
 /circle team setspawn kirmizi              (kırmızı dilimin spawn noktasında durun)
   ... diğer takımlar için tekrarlayın ...
 
-/circle barrel add                          (varil noktalarında durup çalıştırın)
+/circle barrel add                          (baktığınız bloğun üstüne ekler; x y z de verilebilir)
 /circle lobby set                           (lobi noktasında durun)
-/circle kit save                            (kit envanterinizdeyken çalıştırın)
+/circle kit save baslangic                  (kit envanterinizdeyken çalıştırın)
 
 /circle team join kirmizi
 /circle start klasik
@@ -64,9 +68,9 @@ Veya hepsini GUI'den yapın: `/circle menu`
 | `/circle arena create/setschematic/setorigin/setborder/paste/reset` | Arena yönetimi | `lastcircle.command.arena` |
 | `/circle team create/setcolor/setchatcolor/setspawn/colors` | Takım yönetimi | `lastcircle.command.team` |
 | `/circle team join <takım> [oyuncu]` | Takıma katıl | `lastcircle.command.join` |
-| `/circle barrel add/remove` | Varil konumları | `lastcircle.command.barrel` |
+| `/circle barrel add [x y z]` / `remove <no>` | Varil konumları (koordinatsız: bakılan blok) | `lastcircle.command.barrel` |
 | `/circle start [arena]` / `/circle stop` | Maç kontrolü | `lastcircle.command.match` |
-| `/circle kit save/give` | Başlangıç kiti | `lastcircle.command.kit` |
+| `/circle kit save/select/give/delete/list` | İsimli kitler; `select` aktif kiti belirler | `lastcircle.command.kit` |
 | `/circle lobby set/tp` | Lobi konumu | `lastcircle.command.lobby` |
 | `/circle reload` | YAML'ları yeniden yükle | `lastcircle.command.reload` |
 

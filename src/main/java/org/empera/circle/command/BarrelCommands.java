@@ -1,6 +1,8 @@
 package org.empera.circle.command;
 
 import org.bukkit.ChatColor;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.empera.circle.config.ConfigManager;
@@ -28,7 +30,7 @@ public class BarrelCommands implements SubCommand {
 
     @Override
     public String usage() {
-        return "<add|remove> ...";
+        return "<add [x y z]|remove <numara>>";
     }
 
     @Override
@@ -38,20 +40,38 @@ public class BarrelCommands implements SubCommand {
         }
         String action = args[0].toLowerCase();
         return switch (action) {
-            case "add" -> add(sender);
+            case "add" -> add(sender, args);
             case "remove" -> remove(sender, args);
             default -> false;
         };
     }
 
-    private boolean add(CommandSender sender) {
+    private boolean add(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) {
             sender.sendMessage(ChatColor.RED + "Only players can add a barrel location.");
             return true;
         }
-        configManager.getBarrels().add(LocationConfig.fromBukkit(player.getLocation()));
+        Block barrelBlock;
+        if (args.length >= 4) {
+            try {
+                barrelBlock = player.getWorld().getBlockAt(
+                        Integer.parseInt(args[1]), Integer.parseInt(args[2]), Integer.parseInt(args[3]));
+            } catch (NumberFormatException e) {
+                return false;
+            }
+        } else {
+            // Prefer the block the player is aiming at (the barrel goes on top of it, like
+            // placing one by hand); fall back to the block they stand in if aiming at nothing.
+            Block targeted = player.getTargetBlockExact(5);
+            barrelBlock = targeted != null
+                    ? targeted.getRelative(BlockFace.UP)
+                    : player.getLocation().getBlock();
+        }
+        configManager.getBarrels().add(new LocationConfig(barrelBlock.getWorld().getName(),
+                barrelBlock.getX(), barrelBlock.getY(), barrelBlock.getZ(), 0f, 0f));
         configManager.saveBarrels();
-        sender.sendMessage(ChatColor.GREEN + "Added barrel location #" + (configManager.getBarrels().size() - 1) + ".");
+        sender.sendMessage(ChatColor.GREEN + "Added barrel #" + (configManager.getBarrels().size() - 1)
+                + " at " + barrelBlock.getX() + ", " + barrelBlock.getY() + ", " + barrelBlock.getZ() + ".");
         return true;
     }
 

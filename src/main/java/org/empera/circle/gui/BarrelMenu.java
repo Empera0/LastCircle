@@ -45,7 +45,8 @@ public class BarrelMenu implements Menu {
         inventory.setItem(BACK_SLOT, MenuItems.back());
         inventory.setItem(ADD_SLOT, MenuItems.of(Material.LIME_CONCRETE,
                 Component.text("Buraya varil ekle", NamedTextColor.GREEN),
-                Component.text("Bulunduğun bloğa kaydedilir", NamedTextColor.GRAY)));
+                Component.text("Bulunduğun bloğa kaydedilir", NamedTextColor.GRAY),
+                Component.text("Baktığın bloğa eklemek için: /circle barrel add", NamedTextColor.DARK_GRAY)));
     }
 
     @Override
@@ -55,9 +56,12 @@ public class BarrelMenu implements Menu {
             return;
         }
         if (slot == ADD_SLOT) {
-            services.config().getBarrels().add(LocationConfig.fromBukkit(player.getLocation()));
+            org.bukkit.block.Block block = player.getLocation().getBlock();
+            services.config().getBarrels().add(new LocationConfig(block.getWorld().getName(),
+                    block.getX(), block.getY(), block.getZ(), 0f, 0f));
             services.config().saveBarrels();
-            player.sendMessage(Component.text("Varil konumu eklendi.", NamedTextColor.GREEN));
+            player.sendMessage(Component.text("Varil konumu eklendi: "
+                    + block.getX() + ", " + block.getY() + ", " + block.getZ(), NamedTextColor.GREEN));
             manager.refresh(player);
             return;
         }

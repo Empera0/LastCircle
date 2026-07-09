@@ -49,10 +49,11 @@ public class MainMenu implements Menu {
                     Component.text("Maçı başlat/durdur", NamedTextColor.GRAY)));
         }
         if (viewer.hasPermission("lastcircle.command.kit")) {
+            String active = services.kit().getActiveKit();
             inventory.setItem(20, MenuItems.of(Material.CHEST,
-                    Component.text("Başlangıç Kiti", NamedTextColor.LIGHT_PURPLE),
-                    Component.text("Şu anki envanterini kit olarak kaydeder", NamedTextColor.GRAY),
-                    Component.text(services.kit().exists() ? "✔ kayıtlı kit var" : "Henüz kit yok", NamedTextColor.GRAY)));
+                    Component.text("Kitler", NamedTextColor.LIGHT_PURPLE),
+                    Component.text("Kit kaydet, seç, sil", NamedTextColor.GRAY),
+                    Component.text(active == null ? "Aktif kit yok" : "Aktif: " + active, NamedTextColor.GRAY)));
         }
         if (viewer.hasPermission("lastcircle.command.lobby")) {
             inventory.setItem(24, MenuItems.of(Material.RED_BED,
@@ -87,9 +88,7 @@ public class MainMenu implements Menu {
             }
             case 20 -> {
                 if (player.hasPermission("lastcircle.command.kit")) {
-                    services.kit().saveFrom(player);
-                    player.sendMessage(Component.text("Envanterin başlangıç kiti olarak kaydedildi.", NamedTextColor.GREEN));
-                    manager.refresh(player);
+                    manager.open(player, new KitMenu(services));
                 }
             }
             case 24 -> {

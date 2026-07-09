@@ -27,7 +27,7 @@ public class KitCommand implements SubCommand {
 
     @Override
     public String usage() {
-        return "<save|give>";
+        return "<save <isim>|select <isim>|give [isim]|delete <isim>|list>";
     }
 
     @Override
@@ -35,23 +35,64 @@ public class KitCommand implements SubCommand {
         if (args.length < 1) {
             return false;
         }
+        String action = args[0].toLowerCase();
+        if (action.equals("list")) {
+            String active = kitService.getActiveKit();
+            if (kitService.getKitNames().isEmpty()) {
+                sender.sendMessage(ChatColor.YELLOW + "Kayıtlı kit yok. Oluşturmak için: /circle kit save <isim>");
+            } else {
+                sender.sendMessage(ChatColor.GOLD + "Kitler: " + String.join(", ", kitService.getKitNames())
+                        + ChatColor.GREEN + " (aktif: " + (active == null ? "yok" : active) + ")");
+            }
+            return true;
+        }
         if (!(sender instanceof Player player)) {
             sender.sendMessage(ChatColor.RED + "Only players can use this.");
             return true;
         }
-        switch (args[0].toLowerCase()) {
+        switch (action) {
             case "save" -> {
-                kitService.saveFrom(player);
-                sender.sendMessage(ChatColor.GREEN + "Envanterin başlangıç kiti olarak kaydedildi.");
+                if (args.length < 2) {
+                    return false;
+                }
+                kitService.saveKit(args[1], player);
+                sender.sendMessage(ChatColor.GREEN + "Envanterin '" + args[1] + "' kiti olarak kaydedildi.");
+                return true;
+            }
+            case "select" -> {
+                if (args.length < 2) {
+                    return false;
+                }
+                if (kitService.setActiveKit(args[1])) {
+                    sender.sendMessage(ChatColor.GREEN + "Aktif kit: " + args[1]);
+                } else {
+                    sender.sendMessage(ChatColor.RED + "Böyle bir kit yok. Liste: /circle kit list");
+                }
                 return true;
             }
             case "give" -> {
-                if (!kitService.exists()) {
-                    sender.sendMessage(ChatColor.RED + "Kayıtlı kit yok: /circle kit save");
+                String kitName = args.length >= 2 ? args[1] : kitService.getActiveKit();
+                if (kitName == null) {
+                    sender.sendMessage(ChatColor.RED + "Aktif kit yok: /circle kit save <isim>");
                     return true;
                 }
-                kitService.apply(player);
-                sender.sendMessage(ChatColor.GREEN + "Kit verildi.");
+                player.getInventory().clear();
+                if (kitService.applyKit(kitName, player)) {
+                    sender.sendMessage(ChatColor.GREEN + "'" + kitName + "' kiti verildi.");
+                } else {
+                    sender.sendMessage(ChatColor.RED + "Böyle bir kit yok. Liste: /circle kit list");
+                }
+                return true;
+            }
+            case "delete" -> {
+                if (args.length < 2) {
+                    return false;
+                }
+                if (kitService.deleteKit(args[1])) {
+                    sender.sendMessage(ChatColor.YELLOW + "'" + args[1] + "' kiti silindi.");
+                } else {
+                    sender.sendMessage(ChatColor.RED + "Böyle bir kit yok.");
+                }
                 return true;
             }
             default -> {
@@ -63,7 +104,10 @@ public class KitCommand implements SubCommand {
     @Override
     public List<String> tabComplete(CommandSender sender, String[] args) {
         if (args.length == 1) {
-            return List.of("save", "give");
+            return List.of("save", "select", "give", "delete", "list");
+        }
+        if (args.length == 2 && !args[0].equalsIgnoreCase("save")) {
+            return List.copyOf(kitService.getKitNames());
         }
         return List.of();
     }
