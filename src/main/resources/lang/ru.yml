@@ -216,3 +216,6 @@ team-select:
   members: "<gray>Участников: <count></gray>"
   join: "<yellow>Нажмите, чтобы вступить</yellow>"
   current: "<green>✔ ваша команда</green>"
+protection:
+  denied: "<red>Здесь нельзя изменять блоки.</red>"
+  template: "<red>Ломать можно только блоки, поставленные игроками.</red>"

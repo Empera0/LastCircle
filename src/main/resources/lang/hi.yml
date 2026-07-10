@@ -216,3 +216,6 @@ team-select:
   members: "<gray>सदस्य: <count></gray>"
   join: "<yellow>शामिल होने के लिए क्लिक करें</yellow>"
   current: "<green>✔ आपकी टीम</green>"
+protection:
+  denied: "<red>आप यहाँ ब्लॉक नहीं बदल सकते।</red>"
+  template: "<red>केवल खिलाड़ियों द्वारा रखे गए ब्लॉक तोड़े जा सकते हैं।</red>"

@@ -216,3 +216,6 @@ team-select:
   members: "<gray>Membres : <count></gray>"
   join: "<yellow>Clique pour rejoindre</yellow>"
   current: "<green>✔ ton équipe</green>"
+protection:
+  denied: "<red>Tu ne peux pas modifier les blocs ici.</red>"
+  template: "<red>Seuls les blocs posés par des joueurs peuvent être cassés.</red>"

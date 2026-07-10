@@ -38,3 +38,6 @@ permissions:
   lastcircle.command.lobby:
     description: Set or teleport to the LastCircle lobby.
     default: op
+  lastcircle.build:
+    description: Bypass LastCircle build protection (map editors).
+    default: op

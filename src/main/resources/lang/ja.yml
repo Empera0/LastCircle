@@ -216,3 +216,6 @@ team-select:
   members: "<gray>メンバー：<count></gray>"
   join: "<yellow>クリックで参加</yellow>"
   current: "<green>✔ あなたのチーム</green>"
+protection:
+  denied: "<red>ここではブロックを変更できません。</red>"
+  template: "<red>壊せるのはプレイヤーが置いたブロックだけです。</red>"

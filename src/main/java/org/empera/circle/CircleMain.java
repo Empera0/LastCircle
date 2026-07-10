@@ -18,12 +18,14 @@ import org.empera.circle.game.AutoStarter;
 import org.empera.circle.game.BorderController;
 import org.empera.circle.game.GameManager;
 import org.empera.circle.game.LobbyService;
+import org.empera.circle.game.PlacedBlockTracker;
 import org.empera.circle.gui.ChatPrompt;
 import org.empera.circle.gui.GuiServices;
 import org.empera.circle.gui.LobbyItems;
 import org.empera.circle.gui.MenuManager;
 import org.empera.circle.i18n.Messages;
 import org.empera.circle.kit.KitService;
+import org.empera.circle.listener.BuildProtectionListener;
 import org.empera.circle.listener.ColorDeathListener;
 import org.empera.circle.listener.CountdownFreezeListener;
 import org.empera.circle.listener.LobbyItemListener;
@@ -63,9 +65,18 @@ public final class CircleMain extends JavaPlugin {
         barrelSpawner = new BarrelSpawner(this, configManager, gameManager, messages);
         LobbyItems lobbyItems = new LobbyItems(messages);
         lobbyService.setPostArrival(lobbyItems::give);
+        PlacedBlockTracker placedBlockTracker = new PlacedBlockTracker();
         // The sidebar is always on (hub arrivals must see the match state immediately), so the
-        // match lifecycle hooks only drive the barrel timer.
-        gameManager.setLifecycleHooks(barrelSpawner::start, barrelSpawner::stop);
+        // match lifecycle hooks drive the barrel timer and reset per-match block tracking.
+        gameManager.setLifecycleHooks(
+                () -> {
+                    placedBlockTracker.clear();
+                    barrelSpawner.start();
+                },
+                () -> {
+                    placedBlockTracker.clear();
+                    barrelSpawner.stop();
+                });
 
         MenuManager menuManager = new MenuManager();
         ChatPrompt chatPrompt = new ChatPrompt(this, messages);
@@ -87,6 +98,8 @@ public final class CircleMain extends JavaPlugin {
         getServer().getPluginManager().registerEvents(chatPrompt, this);
         getServer().getPluginManager().registerEvents(
                 new LobbyItemListener(lobbyItems, menuManager, guiServices), this);
+        getServer().getPluginManager().registerEvents(
+                new BuildProtectionListener(gameManager, teamManager, placedBlockTracker, messages), this);
 
         CircleCommand circleCommand = new CircleCommand(messages);
         circleCommand.register(new ArenaCommands(configManager, arenaManager, messages));

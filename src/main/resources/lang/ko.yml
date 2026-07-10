@@ -216,3 +216,6 @@ team-select:
   members: "<gray>인원: <count></gray>"
   join: "<yellow>클릭하여 참가</yellow>"
   current: "<green>✔ 내 팀</green>"
+protection:
+  denied: "<red>여기서는 블록을 변경할 수 없습니다.</red>"
+  template: "<red>플레이어가 놓은 블록만 부술 수 있습니다.</red>"

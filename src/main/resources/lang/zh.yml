@@ -216,3 +216,6 @@ team-select:
   members: "<gray>成员：<count></gray>"
   join: "<yellow>点击加入</yellow>"
   current: "<green>✔ 你的队伍</green>"
+protection:
+  denied: "<red>你不能在这里修改方块。</red>"
+  template: "<red>只能破坏玩家放置的方块。</red>"

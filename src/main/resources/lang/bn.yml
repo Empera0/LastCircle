@@ -216,3 +216,6 @@ team-select:
   members: "<gray>সদস্য: <count></gray>"
   join: "<yellow>যোগ দিতে ক্লিক করুন</yellow>"
   current: "<green>✔ আপনার দল</green>"
+protection:
+  denied: "<red>এখানে ব্লক পরিবর্তন করা যাবে না।</red>"
+  template: "<red>শুধুমাত্র খেলোয়াড়দের রাখা ব্লক ভাঙা যায়।</red>"

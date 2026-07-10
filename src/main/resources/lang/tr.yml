@@ -216,3 +216,6 @@ team-select:
   members: "<gray>Üyeler: <count></gray>"
   join: "<yellow>Katılmak için tıkla</yellow>"
   current: "<green>✔ takımın</green>"
+protection:
+  denied: "<red>Burada blok değiştiremezsin.</red>"
+  template: "<red>Sadece oyuncuların koyduğu bloklar kırılabilir.</red>"
