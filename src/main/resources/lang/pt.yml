@@ -201,3 +201,18 @@ gui:
     new-lore2: "<gray>O nome é digitado no chat</gray>"
     prompt-name: "<aqua>Digite o nome do novo kit:</aqua>"
     confirm-delete: "<red>Excluir o kit '<name>'?</red>"
+
+sidebar:
+  waiting: "Aguardando..."
+  starting: "Começando..."
+  ended: "Fim"
+items:
+  team-selector: "<green><bold>Seleção de Equipe</bold></green>"
+  team-selector-lore: "<gray>Clique direito para escolher sua equipe</gray>"
+  admin-menu: "<gold><bold>Configurações do Jogo</bold></gold>"
+  admin-menu-lore: "<gray>Clique direito para abrir o menu</gray>"
+team-select:
+  title: "<aqua>Escolha uma Equipe</aqua>"
+  members: "<gray>Membros: <count></gray>"
+  join: "<yellow>Clique para entrar</yellow>"
+  current: "<green>✔ sua equipe</green>"

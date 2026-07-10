@@ -77,6 +77,17 @@ public class CircleTeam {
         return count;
     }
 
+    /** Connected members regardless of alive status - shown on the sidebar while WAITING. */
+    public int getOnlineMemberCount() {
+        int count = 0;
+        for (UUID uuid : members) {
+            if (org.bukkit.Bukkit.getPlayer(uuid) != null) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     public boolean hasOnlineMember() {
         for (UUID uuid : members) {
             if (org.bukkit.Bukkit.getPlayer(uuid) != null) {

@@ -201,3 +201,18 @@ gui:
     new-lore2: "<gray>이름은 채팅으로 입력합니다</gray>"
     prompt-name: "<aqua>새 키트의 이름을 입력하세요:</aqua>"
     confirm-delete: "<red>키트 '<name>'을(를) 삭제할까요?</red>"
+
+sidebar:
+  waiting: "대기 중..."
+  starting: "시작 중..."
+  ended: "종료"
+items:
+  team-selector: "<green><bold>팀 선택</bold></green>"
+  team-selector-lore: "<gray>우클릭으로 팀 선택</gray>"
+  admin-menu: "<gold><bold>게임 설정</bold></gold>"
+  admin-menu-lore: "<gray>우클릭으로 설정 메뉴 열기</gray>"
+team-select:
+  title: "<aqua>팀을 선택하세요</aqua>"
+  members: "<gray>인원: <count></gray>"
+  join: "<yellow>클릭하여 참가</yellow>"
+  current: "<green>✔ 내 팀</green>"

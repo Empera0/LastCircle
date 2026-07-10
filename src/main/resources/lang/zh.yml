@@ -201,3 +201,18 @@ gui:
     new-lore2: "<gray>在聊天中输入名称</gray>"
     prompt-name: "<aqua>输入新套装的名称：</aqua>"
     confirm-delete: "<red>删除套装 '<name>'？</red>"
+
+sidebar:
+  waiting: "等待中..."
+  starting: "即将开始..."
+  ended: "已结束"
+items:
+  team-selector: "<green><bold>队伍选择</bold></green>"
+  team-selector-lore: "<gray>右键选择你的队伍</gray>"
+  admin-menu: "<gold><bold>游戏设置</bold></gold>"
+  admin-menu-lore: "<gray>右键打开设置菜单</gray>"
+team-select:
+  title: "<aqua>选择队伍</aqua>"
+  members: "<gray>成员：<count></gray>"
+  join: "<yellow>点击加入</yellow>"
+  current: "<green>✔ 你的队伍</green>"

@@ -201,3 +201,18 @@ gui:
     new-lore2: "<gray>İsim sohbetten girilir</gray>"
     prompt-name: "<aqua>Yeni kitin adını yaz:</aqua>"
     confirm-delete: "<red>'<name>' kiti silinsin mi?</red>"
+
+sidebar:
+  waiting: "Bekleniyor..."
+  starting: "Başlıyor..."
+  ended: "Bitti"
+items:
+  team-selector: "<green><bold>Takım Seçimi</bold></green>"
+  team-selector-lore: "<gray>Takımını seçmek için sağ tıkla</gray>"
+  admin-menu: "<gold><bold>Oyun Ayarları</bold></gold>"
+  admin-menu-lore: "<gray>Ayar menüsünü açmak için sağ tıkla</gray>"
+team-select:
+  title: "<aqua>Takım Seç</aqua>"
+  members: "<gray>Üyeler: <count></gray>"
+  join: "<yellow>Katılmak için tıkla</yellow>"
+  current: "<green>✔ takımın</green>"

@@ -13,9 +13,16 @@ import org.empera.circle.config.LocationConfig;
 public class LobbyService {
 
     private final JavaPlugin plugin;
+    /** Runs after a player lands in the lobby - hands out lobby hotbar items (wired in main). */
+    private java.util.function.Consumer<Player> postArrival = player -> {
+    };
 
     public LobbyService(JavaPlugin plugin) {
         this.plugin = plugin;
+    }
+
+    public void setPostArrival(java.util.function.Consumer<Player> postArrival) {
+        this.postArrival = postArrival;
     }
 
     public boolean isSet() {
@@ -63,5 +70,6 @@ public class LobbyService {
         player.setHealth(player.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH).getValue());
         player.setFoodLevel(20);
         player.teleport(lobby);
+        postArrival.accept(player);
     }
 }

@@ -201,3 +201,18 @@ gui:
     new-lore2: "<gray>名前はチャットで入力します</gray>"
     prompt-name: "<aqua>新しいキットの名前を入力：</aqua>"
     confirm-delete: "<red>キット「<name>」を削除しますか？</red>"
+
+sidebar:
+  waiting: "待機中..."
+  starting: "開始中..."
+  ended: "終了"
+items:
+  team-selector: "<green><bold>チーム選択</bold></green>"
+  team-selector-lore: "<gray>右クリックでチームを選ぶ</gray>"
+  admin-menu: "<gold><bold>ゲーム設定</bold></gold>"
+  admin-menu-lore: "<gray>右クリックで設定メニューを開く</gray>"
+team-select:
+  title: "<aqua>チームを選ぶ</aqua>"
+  members: "<gray>メンバー：<count></gray>"
+  join: "<yellow>クリックで参加</yellow>"
+  current: "<green>✔ あなたのチーム</green>"

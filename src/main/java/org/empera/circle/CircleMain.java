@@ -20,11 +20,13 @@ import org.empera.circle.game.GameManager;
 import org.empera.circle.game.LobbyService;
 import org.empera.circle.gui.ChatPrompt;
 import org.empera.circle.gui.GuiServices;
+import org.empera.circle.gui.LobbyItems;
 import org.empera.circle.gui.MenuManager;
 import org.empera.circle.i18n.Messages;
 import org.empera.circle.kit.KitService;
 import org.empera.circle.listener.ColorDeathListener;
 import org.empera.circle.listener.CountdownFreezeListener;
+import org.empera.circle.listener.LobbyItemListener;
 import org.empera.circle.listener.PlayerConnectionListener;
 import org.empera.circle.listener.PlayerDeathListener;
 import org.empera.circle.scoreboard.CircleScoreboard;
@@ -57,17 +59,13 @@ public final class CircleMain extends JavaPlugin {
         // hub network and match stats need to be persisted centrally.
         gameManager.setStatsSink(new LoggingStatsSink(this));
         autoStarter = new AutoStarter(this, configManager, teamManager, gameManager, messages);
-        scoreboard = new CircleScoreboard(this, teamManager, gameManager);
+        scoreboard = new CircleScoreboard(this, teamManager, gameManager, messages);
         barrelSpawner = new BarrelSpawner(this, configManager, gameManager, messages);
-        gameManager.setLifecycleHooks(
-                () -> {
-                    scoreboard.enable();
-                    barrelSpawner.start();
-                },
-                () -> {
-                    scoreboard.disable();
-                    barrelSpawner.stop();
-                });
+        LobbyItems lobbyItems = new LobbyItems(messages);
+        lobbyService.setPostArrival(lobbyItems::give);
+        // The sidebar is always on (hub arrivals must see the match state immediately), so the
+        // match lifecycle hooks only drive the barrel timer.
+        gameManager.setLifecycleHooks(barrelSpawner::start, barrelSpawner::stop);
 
         MenuManager menuManager = new MenuManager();
         ChatPrompt chatPrompt = new ChatPrompt(this, messages);
@@ -79,13 +77,16 @@ public final class CircleMain extends JavaPlugin {
         getServer().getPluginManager().registerEvents(
                 new ColorDeathListener(gameManager, teamManager, teamColorRegistry), this);
         getServer().getPluginManager().registerEvents(
-                new PlayerConnectionListener(this, teamManager, scoreboard, gameManager), this);
+                new PlayerConnectionListener(this, teamManager, scoreboard, gameManager,
+                        lobbyService, lobbyItems), this);
         getServer().getPluginManager().registerEvents(
                 new PlayerDeathListener(this, gameManager, teamManager, configManager), this);
         getServer().getPluginManager().registerEvents(
                 new CountdownFreezeListener(gameManager), this);
         getServer().getPluginManager().registerEvents(menuManager, this);
         getServer().getPluginManager().registerEvents(chatPrompt, this);
+        getServer().getPluginManager().registerEvents(
+                new LobbyItemListener(lobbyItems, menuManager, guiServices), this);
 
         CircleCommand circleCommand = new CircleCommand(messages);
         circleCommand.register(new ArenaCommands(configManager, arenaManager, messages));
@@ -104,6 +105,7 @@ public final class CircleMain extends JavaPlugin {
             command.setTabCompleter(circleCommand);
         }
 
+        scoreboard.enable();
         autoStarter.enable();
     }
 

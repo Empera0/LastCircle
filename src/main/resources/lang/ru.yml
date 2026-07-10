@@ -201,3 +201,18 @@ gui:
     new-lore2: "<gray>Имя вводится в чат</gray>"
     prompt-name: "<aqua>Введите имя нового набора:</aqua>"
     confirm-delete: "<red>Удалить набор '<name>'?</red>"
+
+sidebar:
+  waiting: "Ожидание..."
+  starting: "Начинается..."
+  ended: "Конец"
+items:
+  team-selector: "<green><bold>Выбор команды</bold></green>"
+  team-selector-lore: "<gray>ПКМ — выбрать команду</gray>"
+  admin-menu: "<gold><bold>Настройки игры</bold></gold>"
+  admin-menu-lore: "<gray>ПКМ — открыть меню настроек</gray>"
+team-select:
+  title: "<aqua>Выберите команду</aqua>"
+  members: "<gray>Участников: <count></gray>"
+  join: "<yellow>Нажмите, чтобы вступить</yellow>"
+  current: "<green>✔ ваша команда</green>"

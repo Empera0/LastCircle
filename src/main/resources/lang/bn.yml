@@ -201,3 +201,18 @@ gui:
     new-lore2: "<gray>নাম চ্যাটে লেখা হয়</gray>"
     prompt-name: "<aqua>নতুন কিটের নাম লিখুন:</aqua>"
     confirm-delete: "<red>'<name>' কিট মুছবেন?</red>"
+
+sidebar:
+  waiting: "অপেক্ষা..."
+  starting: "শুরু হচ্ছে..."
+  ended: "শেষ"
+items:
+  team-selector: "<green><bold>দল নির্বাচন</bold></green>"
+  team-selector-lore: "<gray>দল বাছতে ডান-ক্লিক করুন</gray>"
+  admin-menu: "<gold><bold>গেম সেটিংস</bold></gold>"
+  admin-menu-lore: "<gray>সেটিংস মেনু খুলতে ডান-ক্লিক করুন</gray>"
+team-select:
+  title: "<aqua>একটি দল বাছুন</aqua>"
+  members: "<gray>সদস্য: <count></gray>"
+  join: "<yellow>যোগ দিতে ক্লিক করুন</yellow>"
+  current: "<green>✔ আপনার দল</green>"

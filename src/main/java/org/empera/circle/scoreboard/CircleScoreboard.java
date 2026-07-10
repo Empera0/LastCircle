@@ -13,12 +13,19 @@ import org.bukkit.scoreboard.Objective;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 import org.empera.circle.game.GameManager;
+import org.empera.circle.game.GameState;
+import org.empera.circle.i18n.Messages;
 import org.empera.circle.team.CircleTeam;
 import org.empera.circle.team.TeamManager;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * Always-on sidebar: players arriving from the hub see the match state immediately. The title
+ * suffix tracks the game state (waiting/starting/elapsed time/over); team rows show online
+ * member counts while waiting and alive counts once the match runs.
+ */
 public class CircleScoreboard {
 
     private static final String OBJECTIVE_ID = "lastcircle";
@@ -30,6 +37,7 @@ public class CircleScoreboard {
     private final JavaPlugin plugin;
     private final TeamManager teamManager;
     private final GameManager gameManager;
+    private final Messages messages;
     private final Map<String, String> entryByTeamId = new LinkedHashMap<>();
     /** Last written score per entry so unchanged rows aren't re-sent to clients every second. */
     private final Map<String, Integer> lastScores = new LinkedHashMap<>();
@@ -37,13 +45,18 @@ public class CircleScoreboard {
     private Objective objective;
     private BukkitTask task;
 
-    public CircleScoreboard(JavaPlugin plugin, TeamManager teamManager, GameManager gameManager) {
+    public CircleScoreboard(JavaPlugin plugin, TeamManager teamManager, GameManager gameManager,
+                            Messages messages) {
         this.plugin = plugin;
         this.teamManager = teamManager;
         this.gameManager = gameManager;
+        this.messages = messages;
     }
 
     public void enable() {
+        if (task != null) {
+            return;
+        }
         lastScores.clear();
         scoreboard = Bukkit.getScoreboardManager().getNewScoreboard();
         objective = scoreboard.registerNewObjective(OBJECTIVE_ID, Criteria.DUMMY,
@@ -72,8 +85,10 @@ public class CircleScoreboard {
         if (scoreboard == null || objective == null) {
             return;
         }
+        GameState state = gameManager.getState();
         objective.displayName(Component.text("LastCircle", NamedTextColor.GOLD, TextDecoration.BOLD)
-                .append(Component.text(" (" + formatElapsed(gameManager.getElapsedSeconds()) + ")", NamedTextColor.GRAY)));
+                .append(Component.text(" (" + statusText(state) + ")", NamedTextColor.GRAY)));
+        boolean showAlive = state == GameState.RUNNING || state == GameState.STARTING;
         for (CircleTeam circleTeam : teamManager.getTeams().values()) {
             String entry = entryFor(circleTeam.getId());
             Team weTeam = scoreboard.getTeam(circleTeam.getId());
@@ -83,12 +98,21 @@ public class CircleScoreboard {
             }
             weTeam.color(circleTeam.getColor());
             weTeam.prefix(Component.text(circleTeam.getDisplayName() + " ", circleTeam.getColor()));
-            int alive = circleTeam.getAliveCount();
-            Integer previous = lastScores.put(entry, alive);
-            if (previous == null || previous != alive) {
-                objective.getScore(entry).setScore(alive);
+            int score = showAlive ? circleTeam.getAliveCount() : circleTeam.getOnlineMemberCount();
+            Integer previous = lastScores.put(entry, score);
+            if (previous == null || previous != score) {
+                objective.getScore(entry).setScore(score);
             }
         }
+    }
+
+    private String statusText(GameState state) {
+        return switch (state) {
+            case WAITING, RESETTING -> messages.raw("sidebar.waiting");
+            case STARTING -> messages.raw("sidebar.starting");
+            case RUNNING -> formatElapsed(gameManager.getElapsedSeconds());
+            case ENDED -> messages.raw("sidebar.ended");
+        };
     }
 
     private String entryFor(String teamId) {

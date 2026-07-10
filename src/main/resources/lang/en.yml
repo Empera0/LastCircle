@@ -201,3 +201,18 @@ gui:
     new-lore2: "<gray>The name is typed in chat</gray>"
     prompt-name: "<aqua>Type the new kit's name:</aqua>"
     confirm-delete: "<red>Delete kit '<name>'?</red>"
+
+sidebar:
+  waiting: "Waiting..."
+  starting: "Starting..."
+  ended: "Over"
+items:
+  team-selector: "<green><bold>Team Selection</bold></green>"
+  team-selector-lore: "<gray>Right-click to choose your team</gray>"
+  admin-menu: "<gold><bold>Game Settings</bold></gold>"
+  admin-menu-lore: "<gray>Right-click to open the settings menu</gray>"
+team-select:
+  title: "<aqua>Choose a Team</aqua>"
+  members: "<gray>Members: <count></gray>"
+  join: "<yellow>Click to join</yellow>"
+  current: "<green>✔ your team</green>"

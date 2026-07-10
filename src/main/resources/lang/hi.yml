@@ -201,3 +201,18 @@ gui:
     new-lore2: "<gray>नाम चैट में लिखा जाता है</gray>"
     prompt-name: "<aqua>नई किट का नाम लिखें:</aqua>"
     confirm-delete: "<red>किट '<name>' हटाएं?</red>"
+
+sidebar:
+  waiting: "प्रतीक्षा..."
+  starting: "शुरू हो रहा..."
+  ended: "समाप्त"
+items:
+  team-selector: "<green><bold>टीम चयन</bold></green>"
+  team-selector-lore: "<gray>टीम चुनने के लिए राइट-क्लिक करें</gray>"
+  admin-menu: "<gold><bold>गेम सेटिंग्स</bold></gold>"
+  admin-menu-lore: "<gray>सेटिंग्स मेनू खोलने के लिए राइट-क्लिक करें</gray>"
+team-select:
+  title: "<aqua>टीम चुनें</aqua>"
+  members: "<gray>सदस्य: <count></gray>"
+  join: "<yellow>शामिल होने के लिए क्लिक करें</yellow>"
+  current: "<green>✔ आपकी टीम</green>"
