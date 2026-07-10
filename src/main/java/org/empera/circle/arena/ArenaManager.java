@@ -25,8 +25,13 @@ import java.util.stream.Collectors;
 
 public class ArenaManager {
 
-    /** Cache entry invalidated when the schematic file on disk changes. */
-    private record CachedClipboard(long lastModified, long fileSize, Clipboard clipboard) {
+    /**
+     * Cache entry invalidated when the schematic file on disk changes. The clipboard is held
+     * softly: on memory-constrained hosts (the target is 1GB heaps) the GC reclaims it under
+     * pressure and the next paste simply re-reads the file instead of risking an OOM.
+     */
+    private record CachedClipboard(long lastModified, long fileSize,
+                                   java.lang.ref.SoftReference<Clipboard> clipboard) {
     }
 
     private final JavaPlugin plugin;
@@ -52,10 +57,14 @@ public class ArenaManager {
         CachedClipboard cached = clipboardCache.get(key);
         if (cached != null && cached.lastModified() == schematicFile.lastModified()
                 && cached.fileSize() == schematicFile.length()) {
-            return cached.clipboard();
+            Clipboard clipboard = cached.clipboard().get();
+            if (clipboard != null) {
+                return clipboard;
+            }
         }
         Clipboard clipboard = schematicService.load(schematicFile);
-        clipboardCache.put(key, new CachedClipboard(schematicFile.lastModified(), schematicFile.length(), clipboard));
+        clipboardCache.put(key, new CachedClipboard(schematicFile.lastModified(), schematicFile.length(),
+                new java.lang.ref.SoftReference<>(clipboard)));
         return clipboard;
     }
 
