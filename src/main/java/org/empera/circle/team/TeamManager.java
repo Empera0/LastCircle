@@ -50,6 +50,31 @@ public class TeamManager {
         return teamId == null ? Optional.empty() : getTeam(teamId);
     }
 
+    /** Allocation-free lookup for hot paths (move events fire this every block change). */
+    public CircleTeam getTeamOrNull(UUID playerId) {
+        String teamId = playerTeams.get(playerId);
+        return teamId == null ? null : teams.get(teamId);
+    }
+
+    public CircleTeam getTeamByIdOrNull(String id) {
+        return teams.get(id);
+    }
+
+    /**
+     * Drops members that are no longer online. Called after each match so players who left
+     * mid-match (e.g. sent back to the hub) don't accumulate in team rosters forever.
+     */
+    public void purgeOfflineMembers() {
+        playerTeams.keySet().removeIf(uuid -> org.bukkit.Bukkit.getPlayer(uuid) == null);
+        for (CircleTeam team : teams.values()) {
+            for (UUID member : java.util.List.copyOf(team.getMembers())) {
+                if (org.bukkit.Bukkit.getPlayer(member) == null) {
+                    team.removeMember(member);
+                }
+            }
+        }
+    }
+
     public boolean join(UUID playerId, String teamId) {
         CircleTeam team = teams.get(teamId);
         if (team == null) {

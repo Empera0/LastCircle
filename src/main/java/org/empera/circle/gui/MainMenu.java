@@ -58,6 +58,11 @@ public class MainMenu implements Menu {
                     services.t("gui.main.lobby-lore"),
                     services.t(services.lobby().isSet() ? "gui.main.lobby-state-set" : "gui.main.lobby-state-unset")));
         }
+        if (viewer.hasPermission("lastcircle.command.reload")) {
+            inventory.setItem(22, MenuItems.of(Material.REPEATER,
+                    services.t("gui.main.reload"),
+                    services.t("gui.main.reload-lore")));
+        }
     }
 
     @Override
@@ -92,6 +97,13 @@ public class MainMenu implements Menu {
                 if (player.hasPermission("lastcircle.command.lobby")) {
                     services.lobby().setLobby(player.getLocation());
                     player.sendMessage(services.t("lobby.set"));
+                    manager.refresh(player);
+                }
+            }
+            case 22 -> {
+                if (player.hasPermission("lastcircle.command.reload")) {
+                    services.reload().reloadAll();
+                    player.sendMessage(services.t("reload.done"));
                     manager.refresh(player);
                 }
             }

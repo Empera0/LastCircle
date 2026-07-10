@@ -3,7 +3,6 @@ version: '1.0-SNAPSHOT'
 main: org.empera.circle.CircleMain
 api-version: '1.21'
 prefix: ERA
-load: STARTUP
 authors: [ EmpeRa ]
 description: A battle royale where multiple teams fight within a circle.
 depend: [ WorldEdit ]

@@ -13,6 +13,7 @@ import org.empera.circle.command.MenuCommand;
 import org.empera.circle.command.ReloadCommand;
 import org.empera.circle.command.TeamCommands;
 import org.empera.circle.config.ConfigManager;
+import org.empera.circle.config.ReloadService;
 import org.empera.circle.game.AutoStarter;
 import org.empera.circle.game.BorderController;
 import org.empera.circle.game.GameManager;
@@ -70,8 +71,10 @@ public final class CircleMain extends JavaPlugin {
 
         MenuManager menuManager = new MenuManager();
         ChatPrompt chatPrompt = new ChatPrompt(this, messages);
+        ReloadService reloadService = new ReloadService(this, configManager, teamManager,
+                teamColorRegistry, kitService, messages, arenaManager);
         GuiServices guiServices = new GuiServices(this, configManager, teamManager, teamColorRegistry,
-                arenaManager, gameManager, chatPrompt, lobbyService, kitService, messages);
+                arenaManager, gameManager, chatPrompt, lobbyService, kitService, messages, reloadService);
 
         getServer().getPluginManager().registerEvents(
                 new ColorDeathListener(gameManager, teamManager, teamColorRegistry), this);
@@ -88,8 +91,7 @@ public final class CircleMain extends JavaPlugin {
         circleCommand.register(new ArenaCommands(configManager, arenaManager, messages));
         circleCommand.register(new TeamCommands(configManager, teamManager, teamColorRegistry, messages));
         circleCommand.register(new BarrelCommands(configManager, messages));
-        circleCommand.register(new ReloadCommand(this, configManager, teamManager, teamColorRegistry,
-                kitService, messages));
+        circleCommand.register(new ReloadCommand(reloadService, messages));
         circleCommand.register(new MenuCommand(menuManager, guiServices));
         circleCommand.register(new LobbyCommand(lobbyService, messages));
         circleCommand.register(new KitCommand(kitService, messages));

@@ -117,6 +117,8 @@ gui:
     lobby-lore: "<gray>현재 위치를 로비로 설정합니다</gray>"
     lobby-state-set: "<gray>✔ 로비 설정됨</gray>"
     lobby-state-unset: "<gray>아직 설정되지 않음</gray>"
+    reload: "<gold>리로드</gold>"
+    reload-lore: "<gray>모든 설정 파일을 다시 로드합니다</gray>"
   arena:
     list-title: "<gold>아레나</gold>"
     new: "<green>새 아레나</green>"

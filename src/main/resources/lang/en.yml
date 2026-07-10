@@ -117,6 +117,8 @@ gui:
     lobby-lore: "<gray>Sets your current position as the lobby</gray>"
     lobby-state-set: "<gray>✔ lobby is set</gray>"
     lobby-state-unset: "<gray>Not set yet</gray>"
+    reload: "<gold>Reload</gold>"
+    reload-lore: "<gray>Reloads all configuration files</gray>"
   arena:
     list-title: "<gold>Arenas</gold>"
     new: "<green>New Arena</green>"

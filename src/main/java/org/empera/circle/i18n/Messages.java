@@ -7,8 +7,10 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * Localization service. Bundled language files are copied to plugins/LastCircle/lang/ on first
@@ -26,6 +28,12 @@ public class Messages {
     private final MiniMessage miniMessage = MiniMessage.miniMessage();
     private YamlConfiguration active;
     private YamlConfiguration fallback;
+    /**
+     * Parsed components for placeholder-less keys - GUI menus request the same static labels
+     * on every open, so each key is MiniMessage-parsed once per language load instead of
+     * every call.
+     */
+    private final Map<String, Component> componentCache = new HashMap<>();
 
     public Messages(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -33,6 +41,7 @@ public class Messages {
     }
 
     public void load() {
+        componentCache.clear();
         File dir = new File(plugin.getDataFolder(), "lang");
         dir.mkdirs();
         for (String code : SUPPORTED_LANGUAGES) {
@@ -65,6 +74,9 @@ public class Messages {
     }
 
     public Component msg(String key, TagResolver... resolvers) {
+        if (resolvers.length == 0) {
+            return componentCache.computeIfAbsent(key, k -> miniMessage.deserialize(raw(k)));
+        }
         return miniMessage.deserialize(raw(key), resolvers);
     }
 }

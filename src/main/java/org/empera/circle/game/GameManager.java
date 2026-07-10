@@ -200,6 +200,9 @@ public class GameManager {
                         "Failed to reset arena '" + activeArena.getName() + "' after the match", e);
             }
         }
+        // Players who disconnected mid-match (e.g. sent back to the hub) won't necessarily
+        // return - drop them so team rosters don't grow forever on an always-on server.
+        teamManager.purgeOfflineMembers();
         activeArena = null;
         state = GameState.WAITING;
         onMatchStop.run();
@@ -245,7 +248,7 @@ public class GameManager {
         if (state != GameState.RUNNING) {
             return;
         }
-        CircleTeam team = teamManager.getTeam(player.getUniqueId()).orElse(null);
+        CircleTeam team = teamManager.getTeamOrNull(player.getUniqueId());
         if (team == null || !team.isAlive(player.getUniqueId())) {
             return;
         }
@@ -297,7 +300,7 @@ public class GameManager {
 
     /** True if the player belongs to a team but has been eliminated from the running match. */
     public boolean isEliminated(Player player) {
-        CircleTeam team = teamManager.getTeam(player.getUniqueId()).orElse(null);
+        CircleTeam team = teamManager.getTeamOrNull(player.getUniqueId());
         return team != null && !team.isAlive(player.getUniqueId());
     }
 

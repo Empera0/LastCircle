@@ -117,6 +117,8 @@ gui:
     lobby-lore: "<gray>将你当前的位置设为大厅</gray>"
     lobby-state-set: "<gray>✔ 大厅已设置</gray>"
     lobby-state-unset: "<gray>尚未设置</gray>"
+    reload: "<gold>重新加载</gold>"
+    reload-lore: "<gray>重新加载所有配置文件</gray>"
   arena:
     list-title: "<gold>竞技场</gold>"
     new: "<green>新建竞技场</green>"

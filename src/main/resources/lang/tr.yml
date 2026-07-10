@@ -117,6 +117,8 @@ gui:
     lobby-lore: "<gray>Bulunduğun noktayı lobi yapar</gray>"
     lobby-state-set: "<gray>✔ lobi ayarlı</gray>"
     lobby-state-unset: "<gray>Henüz ayarlanmadı</gray>"
+    reload: "<gold>Yeniden Yükle</gold>"
+    reload-lore: "<gray>Tüm yapılandırma dosyalarını yeniden yükler</gray>"
   arena:
     list-title: "<gold>Arenalar</gold>"
     new: "<green>Yeni Arena</green>"

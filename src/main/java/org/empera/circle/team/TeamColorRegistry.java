@@ -30,6 +30,8 @@ public class TeamColorRegistry {
 
     public CircleTeam getTeamFor(Material material) {
         String teamId = materialToTeamId.get(material);
-        return teamId == null ? null : teamManager.getTeam(teamId).orElse(null);
+        // Direct lookup, no Optional: this runs on the move-event hot path whenever a player
+        // stands on a mapped color block, which in this game is most of the arena floor.
+        return teamId == null ? null : teamManager.getTeamByIdOrNull(teamId);
     }
 }

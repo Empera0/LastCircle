@@ -31,6 +31,8 @@ public class CircleScoreboard {
     private final TeamManager teamManager;
     private final GameManager gameManager;
     private final Map<String, String> entryByTeamId = new LinkedHashMap<>();
+    /** Last written score per entry so unchanged rows aren't re-sent to clients every second. */
+    private final Map<String, Integer> lastScores = new LinkedHashMap<>();
     private Scoreboard scoreboard;
     private Objective objective;
     private BukkitTask task;
@@ -42,6 +44,7 @@ public class CircleScoreboard {
     }
 
     public void enable() {
+        lastScores.clear();
         scoreboard = Bukkit.getScoreboardManager().getNewScoreboard();
         objective = scoreboard.registerNewObjective(OBJECTIVE_ID, Criteria.DUMMY,
                 Component.text("LastCircle", NamedTextColor.GOLD, TextDecoration.BOLD));
@@ -80,7 +83,11 @@ public class CircleScoreboard {
             }
             weTeam.color(circleTeam.getColor());
             weTeam.prefix(Component.text(circleTeam.getDisplayName() + " ", circleTeam.getColor()));
-            objective.getScore(entry).setScore(circleTeam.getAliveCount());
+            int alive = circleTeam.getAliveCount();
+            Integer previous = lastScores.put(entry, alive);
+            if (previous == null || previous != alive) {
+                objective.getScore(entry).setScore(alive);
+            }
         }
     }
 

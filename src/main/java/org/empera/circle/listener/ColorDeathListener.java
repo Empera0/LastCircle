@@ -50,13 +50,16 @@ public class ColorDeathListener implements Listener {
         if (!player.isOnGround()) {
             return;
         }
-        CircleTeam playerTeam = teamManager.getTeam(player.getUniqueId()).orElse(null);
+        // Allocation-free from here down: this handler runs on every position change of every
+        // player, so no Optional and no Location.clone() on the hot path.
+        CircleTeam playerTeam = teamManager.getTeamOrNull(player.getUniqueId());
         if (playerTeam == null || !playerTeam.isAlive(player.getUniqueId())) {
             return;
         }
 
         Location to = event.getTo();
-        Block standingOn = to.clone().subtract(0, SUPPORT_BLOCK_EPSILON, 0).getBlock();
+        Block standingOn = to.getWorld().getBlockAt(to.getBlockX(),
+                (int) Math.floor(to.getY() - SUPPORT_BLOCK_EPSILON), to.getBlockZ());
         CircleTeam blockTeam = colorRegistry.getTeamFor(standingOn.getType());
         if (blockTeam != null && blockTeam != playerTeam) {
             gameManager.eliminate(player, EliminationCause.WRONG_COLOR);

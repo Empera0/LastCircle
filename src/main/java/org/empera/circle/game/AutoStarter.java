@@ -67,10 +67,14 @@ public class AutoStarter {
                 : null;
     }
 
-    private long eligibleTeams() {
-        return teamManager.getTeams().values().stream()
-                .filter(team -> team.getMembers().stream().anyMatch(id -> Bukkit.getPlayer(id) != null))
-                .count();
+    private int eligibleTeams() {
+        int count = 0;
+        for (var team : teamManager.getTeams().values()) {
+            if (team.hasOnlineMember()) {
+                count++;
+            }
+        }
+        return count;
     }
 
     private void check() {

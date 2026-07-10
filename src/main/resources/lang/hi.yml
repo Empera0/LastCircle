@@ -117,6 +117,8 @@ gui:
     lobby-lore: "<gray>आपकी वर्तमान स्थिति को लॉबी बनाता है</gray>"
     lobby-state-set: "<gray>✔ लॉबी सेट है</gray>"
     lobby-state-unset: "<gray>अभी सेट नहीं है</gray>"
+    reload: "<gold>पुनः लोड</gold>"
+    reload-lore: "<gray>सभी कॉन्फ़िगरेशन फ़ाइलें पुनः लोड करता है</gray>"
   arena:
     list-title: "<gold>एरीना</gold>"
     new: "<green>नया एरीना</green>"

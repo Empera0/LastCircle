@@ -25,13 +25,38 @@ import java.util.stream.Collectors;
 
 public class ArenaManager {
 
+    /** Cache entry invalidated when the schematic file on disk changes. */
+    private record CachedClipboard(long lastModified, long fileSize, Clipboard clipboard) {
+    }
+
     private final JavaPlugin plugin;
     private final SchematicService schematicService = new SchematicService();
     /** World-space bounding box of each arena's last paste, used to scope block replacements. */
     private final Map<String, CuboidRegion> pastedRegions = new HashMap<>();
+    /**
+     * Parsed schematics kept in memory so the twice-per-match paste (start + reset) doesn't
+     * re-read and re-parse the file from disk on the main thread every time.
+     */
+    private final Map<String, CachedClipboard> clipboardCache = new HashMap<>();
 
     public ArenaManager(JavaPlugin plugin) {
         this.plugin = plugin;
+    }
+
+    public void clearClipboardCache() {
+        clipboardCache.clear();
+    }
+
+    private Clipboard loadClipboard(File schematicFile) throws IOException {
+        String key = schematicFile.getAbsolutePath();
+        CachedClipboard cached = clipboardCache.get(key);
+        if (cached != null && cached.lastModified() == schematicFile.lastModified()
+                && cached.fileSize() == schematicFile.length()) {
+            return cached.clipboard();
+        }
+        Clipboard clipboard = schematicService.load(schematicFile);
+        clipboardCache.put(key, new CachedClipboard(schematicFile.lastModified(), schematicFile.length(), clipboard));
+        return clipboard;
     }
 
     public File resolveSchematicFile(ArenaConfig arena) {
@@ -56,7 +81,7 @@ public class ArenaManager {
         if (!schematicFile.exists()) {
             throw new IOException("Schematic file not found: " + schematicFile.getPath());
         }
-        Clipboard clipboard = schematicService.load(schematicFile);
+        Clipboard clipboard = loadClipboard(schematicFile);
         BlockVector3 target = BlockVector3.at((int) origin.x(), (int) origin.y(), (int) origin.z());
         BlockVector3 offset = target.subtract(clipboard.getOrigin());
         pastedRegions.put(arena.getName(), new CuboidRegion(BukkitAdapter.adapt(world),
