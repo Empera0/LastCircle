@@ -27,6 +27,7 @@ match:
   eliminated-wrong-color: "<player> <gray>was eliminated - stepped on the wrong color!</gray>"
   eliminated-combat: "<player> <gray>was eliminated - slain in combat!</gray>"
   eliminated-manual: "<player> <gray>was eliminated!</gray>"
+  eliminated-disconnect: "<player> <gray>left the match!</gray>"
   team-collapsed: "<team> <gray>is out - their slice has collapsed!</gray>"
   no-winner: "<gray>The match ended with no winner.</gray>"
   wins: "<team> <gold><bold>WINS THE MATCH!</bold></gold>"
@@ -68,6 +69,7 @@ team:
   joined: "<green><player> joined team <team>.</green>"
   player-not-online: "<red>Player '<player>' is not online.</red>"
   console-specify-player: "<red>Console must specify a player.</red>"
+  join-locked: "<red>You can't join a team while a match is running.</red>"
   colors-header: "<gray>Available colors: <colors></gray>"
   deleted: "<yellow>Team '<id>' deleted.</yellow>"
 

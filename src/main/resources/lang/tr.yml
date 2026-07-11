@@ -27,6 +27,7 @@ match:
   eliminated-wrong-color: "<player> <gray>elendi - yanlış renge bastı!</gray>"
   eliminated-combat: "<player> <gray>elendi - öldürüldü!</gray>"
   eliminated-manual: "<player> <gray>elendi!</gray>"
+  eliminated-disconnect: "<player> <gray>maçtan ayrıldı!</gray>"
   team-collapsed: "<team> <gray>elendi - dilimleri çöktü!</gray>"
   no-winner: "<gray>Maç kazanansız bitti.</gray>"
   wins: "<team> <gold><bold>MAÇI KAZANDI!</bold></gold>"
@@ -68,6 +69,7 @@ team:
   joined: "<green><player>, <team> takımına katıldı.</green>"
   player-not-online: "<red>'<player>' oyuncusu çevrimiçi değil.</red>"
   console-specify-player: "<red>Konsol bir oyuncu belirtmeli.</red>"
+  join-locked: "<red>Maç devam ederken takıma katılamazsın.</red>"
   colors-header: "<gray>Kullanılabilir renkler: <colors></gray>"
   deleted: "<yellow>Takım '<id>' silindi.</yellow>"
 

@@ -67,13 +67,16 @@ public class TeamCommands implements SubCommand {
     private final TeamManager teamManager;
     private final TeamColorRegistry colorRegistry;
     private final Messages messages;
+    private final org.empera.circle.game.GameManager gameManager;
 
     public TeamCommands(ConfigManager configManager, TeamManager teamManager,
-                        TeamColorRegistry colorRegistry, Messages messages) {
+                        TeamColorRegistry colorRegistry, Messages messages,
+                        org.empera.circle.game.GameManager gameManager) {
         this.configManager = configManager;
         this.teamManager = teamManager;
         this.colorRegistry = colorRegistry;
         this.messages = messages;
+        this.gameManager = gameManager;
     }
 
     @Override
@@ -223,6 +226,12 @@ public class TeamCommands implements SubCommand {
     }
 
     private boolean join(CommandSender sender, String id, String[] args) {
+        org.empera.circle.game.GameState state = gameManager.getState();
+        if (state != org.empera.circle.game.GameState.WAITING
+                && state != org.empera.circle.game.GameState.ENDED) {
+            sender.sendMessage(messages.msg("team.join-locked"));
+            return true;
+        }
         TeamConfig team = configManager.getTeams().get(id);
         if (team == null) {
             sender.sendMessage(messages.msg("team.not-found", Placeholder.unparsed("id", id)));

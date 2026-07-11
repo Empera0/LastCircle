@@ -27,6 +27,7 @@ match:
   eliminated-wrong-color: "<player> <gray>が脱落しました - 違う色を踏みました！</gray>"
   eliminated-combat: "<player> <gray>が脱落しました - 戦闘で倒されました！</gray>"
   eliminated-manual: "<player> <gray>が脱落しました！</gray>"
+  eliminated-disconnect: "<player> <gray>が試合から退出しました！</gray>"
   team-collapsed: "<team> <gray>が全滅 - そのエリアが崩壊しました！</gray>"
   no-winner: "<gray>勝者なしで試合が終了しました。</gray>"
   wins: "<team> <gold><bold>の勝利！</bold></gold>"
@@ -68,6 +69,7 @@ team:
   joined: "<green><player> がチーム <team> に参加しました。</green>"
   player-not-online: "<red>プレイヤー「<player>」はオンラインではありません。</red>"
   console-specify-player: "<red>コンソールはプレイヤーを指定する必要があります。</red>"
+  join-locked: "<red>試合中はチームに参加できません。</red>"
   colors-header: "<gray>使用可能な色：<colors></gray>"
   deleted: "<yellow>チーム「<id>」を削除しました。</yellow>"
 

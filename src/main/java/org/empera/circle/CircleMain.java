@@ -103,7 +103,7 @@ public final class CircleMain extends JavaPlugin {
 
         CircleCommand circleCommand = new CircleCommand(messages);
         circleCommand.register(new ArenaCommands(configManager, arenaManager, messages));
-        circleCommand.register(new TeamCommands(configManager, teamManager, teamColorRegistry, messages));
+        circleCommand.register(new TeamCommands(configManager, teamManager, teamColorRegistry, messages, gameManager));
         circleCommand.register(new BarrelCommands(configManager, messages));
         circleCommand.register(new ReloadCommand(reloadService, messages));
         circleCommand.register(new MenuCommand(menuManager, guiServices));

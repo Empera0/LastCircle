@@ -27,6 +27,7 @@ match:
   eliminated-wrong-color: "<player> <gray>foi eliminado - pisou na cor errada!</gray>"
   eliminated-combat: "<player> <gray>foi eliminado - morto em combate!</gray>"
   eliminated-manual: "<player> <gray>foi eliminado!</gray>"
+  eliminated-disconnect: "<player> <gray>saiu da partida!</gray>"
   team-collapsed: "<team> <gray>está fora - sua fatia desmoronou!</gray>"
   no-winner: "<gray>A partida terminou sem vencedor.</gray>"
   wins: "<team> <gold><bold>VENCEU A PARTIDA!</bold></gold>"
@@ -68,6 +69,7 @@ team:
   joined: "<green><player> entrou na equipe <team>.</green>"
   player-not-online: "<red>O jogador '<player>' não está online.</red>"
   console-specify-player: "<red>O console deve especificar um jogador.</red>"
+  join-locked: "<red>Você não pode entrar em uma equipe durante uma partida.</red>"
   colors-header: "<gray>Cores disponíveis: <colors></gray>"
   deleted: "<yellow>Equipe '<id>' excluída.</yellow>"
 

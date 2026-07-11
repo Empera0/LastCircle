@@ -67,6 +67,13 @@ public class TeamSelectMenu implements Menu {
         if (slot < 0 || slot >= teams.size()) {
             return;
         }
+        org.empera.circle.game.GameState state = services.game().getState();
+        if (state != org.empera.circle.game.GameState.WAITING
+                && state != org.empera.circle.game.GameState.ENDED) {
+            player.sendMessage(services.t("team.join-locked"));
+            player.closeInventory();
+            return;
+        }
         TeamConfig team = teams.get(slot);
         services.teams().join(player.getUniqueId(), team.getId());
         player.sendMessage(services.t("team.joined",

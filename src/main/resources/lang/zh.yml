@@ -27,6 +27,7 @@ match:
   eliminated-wrong-color: "<player> <gray>被淘汰了 - 踩到了错误的颜色！</gray>"
   eliminated-combat: "<player> <gray>被淘汰了 - 战斗中阵亡！</gray>"
   eliminated-manual: "<player> <gray>被淘汰了！</gray>"
+  eliminated-disconnect: "<player> <gray>离开了比赛！</gray>"
   team-collapsed: "<team> <gray>出局了 - 他们的区域已坍塌！</gray>"
   no-winner: "<gray>比赛结束，没有胜者。</gray>"
   wins: "<team> <gold><bold>赢得了比赛！</bold></gold>"
@@ -68,6 +69,7 @@ team:
   joined: "<green><player> 加入了队伍 <team>。</green>"
   player-not-online: "<red>玩家 '<player>' 不在线。</red>"
   console-specify-player: "<red>控制台必须指定一名玩家。</red>"
+  join-locked: "<red>比赛进行中无法加入队伍。</red>"
   colors-header: "<gray>可用颜色：<colors></gray>"
   deleted: "<yellow>队伍 '<id>' 已删除。</yellow>"
 

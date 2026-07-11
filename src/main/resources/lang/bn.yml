@@ -27,6 +27,7 @@ match:
   eliminated-wrong-color: "<player> <gray>বাদ পড়েছে - ভুল রঙে পা দিয়েছে!</gray>"
   eliminated-combat: "<player> <gray>বাদ পড়েছে - যুদ্ধে নিহত!</gray>"
   eliminated-manual: "<player> <gray>বাদ পড়েছে!</gray>"
+  eliminated-disconnect: "<player> <gray>ম্যাচ ছেড়ে চলে গেছে!</gray>"
   team-collapsed: "<team> <gray>বাদ - তাদের অংশ ধসে পড়েছে!</gray>"
   no-winner: "<gray>ম্যাচ কোনো বিজয়ী ছাড়াই শেষ হয়েছে।</gray>"
   wins: "<team> <gold><bold>ম্যাচ জিতেছে!</bold></gold>"
@@ -68,6 +69,7 @@ team:
   joined: "<green><player> দল <team>-এ যোগ দিয়েছে।</green>"
   player-not-online: "<red>খেলোয়াড় '<player>' অনলাইনে নেই।</red>"
   console-specify-player: "<red>কনসোলকে একজন খেলোয়াড় উল্লেখ করতে হবে।</red>"
+  join-locked: "<red>ম্যাচ চলাকালীন দলে যোগ দেওয়া যাবে না।</red>"
   colors-header: "<gray>উপলব্ধ রঙ: <colors></gray>"
   deleted: "<yellow>দল '<id>' মুছে ফেলা হয়েছে।</yellow>"
 

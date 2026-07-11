@@ -37,12 +37,11 @@ public class PlayerConnectionListener implements Listener {
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
         scoreboard.apply(player);
-        boolean inTeam = teamManager.getTeam(player.getUniqueId()).isPresent();
-        if (gameManager.getState() == GameState.RUNNING && inTeam) {
-            // Reconnecting participant: resume in place; the eliminated spectate instead.
-            if (gameManager.isEliminated(player)) {
-                player.setGameMode(GameMode.SPECTATOR);
-            }
+        if (gameManager.getState() == GameState.RUNNING
+                && gameManager.isMatchQuitter(player.getUniqueId())) {
+            // Left the running match by disconnecting: no way back in, spectate only.
+            // They log back in at their old arena position, so spectator mode in place works.
+            player.setGameMode(GameMode.SPECTATOR);
             return;
         }
         // Everyone else (fresh joins from the hub, or joins outside a running match) lands in
@@ -55,9 +54,10 @@ public class PlayerConnectionListener implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         if (gameManager.getState() == GameState.RUNNING) {
-            // Mid-match disconnects keep their team membership and alive status so they can
-            // reconnect and resume. The win check runs a tick later (the quitting player still
-            // counts as online during this event) so a fully-offline team forfeits the match.
+            // Quitting a running match is final: eliminated, dropped from the team, and marked
+            // so a rejoin only spectates. The extra next-tick win check covers edge cases once
+            // the quitting player no longer counts as online.
+            gameManager.handleQuit(event.getPlayer());
             plugin.getServer().getScheduler().runTask(plugin, gameManager::checkWinCondition);
             return;
         }

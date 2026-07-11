@@ -27,6 +27,7 @@ match:
   eliminated-wrong-color: "<player> <gray>बाहर हो गया - गलत रंग पर पैर रखा!</gray>"
   eliminated-combat: "<player> <gray>बाहर हो गया - लड़ाई में मारा गया!</gray>"
   eliminated-manual: "<player> <gray>बाहर हो गया!</gray>"
+  eliminated-disconnect: "<player> <gray>मैच छोड़ दिया!</gray>"
   team-collapsed: "<team> <gray>बाहर - उनका हिस्सा ढह गया!</gray>"
   no-winner: "<gray>मैच बिना किसी विजेता के समाप्त हुआ।</gray>"
   wins: "<team> <gold><bold>ने मैच जीत लिया!</bold></gold>"
@@ -68,6 +69,7 @@ team:
   joined: "<green><player> टीम <team> में शामिल हुआ।</green>"
   player-not-online: "<red>खिलाड़ी '<player>' ऑनलाइन नहीं है।</red>"
   console-specify-player: "<red>कंसोल को एक खिलाड़ी बताना होगा।</red>"
+  join-locked: "<red>मैच के दौरान टीम में शामिल नहीं हो सकते।</red>"
   colors-header: "<gray>उपलब्ध रंग: <colors></gray>"
   deleted: "<yellow>टीम '<id>' हटा दी गई।</yellow>"
 

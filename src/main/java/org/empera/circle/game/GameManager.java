@@ -55,6 +55,8 @@ public class GameManager {
     private long matchStartMillis;
     private BukkitTask countdownTask;
     private BukkitTask finishTask;
+    /** Players who disconnected out of the running match - they may only spectate on rejoin. */
+    private final java.util.Set<UUID> matchQuitters = new java.util.HashSet<>();
     private Runnable onMatchStart = () -> {
     };
     private Runnable onMatchStop = () -> {
@@ -117,6 +119,7 @@ public class GameManager {
             state = GameState.WAITING;
             return false;
         }
+        matchQuitters.clear();
         teamManager.resetForNewMatch();
         teleportTeamsToSpawns();
         beginCountdown();
@@ -184,14 +187,12 @@ public class GameManager {
      * (or an admin) can start the next match.
      */
     private void finishMatch() {
-        for (CircleTeam team : teamManager.getTeams().values()) {
-            for (UUID memberId : team.getMembers()) {
-                Player player = Bukkit.getPlayer(memberId);
-                if (player != null) {
-                    lobbyService.sendToLobby(player);
-                }
-            }
+        // Everyone returns to the lobby - participants, quitter-spectators, and hub arrivals
+        // who waited the match out. This is a dedicated game server; nobody stays behind.
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            lobbyService.sendToLobby(online);
         }
+        matchQuitters.clear();
         if (activeArena != null) {
             try {
                 arenaManager.pasteArena(activeArena);
@@ -294,8 +295,30 @@ public class GameManager {
         return switch (cause) {
             case WRONG_COLOR -> "match.eliminated-wrong-color";
             case COMBAT -> "match.eliminated-combat";
+            case DISCONNECT -> "match.eliminated-disconnect";
             case MANUAL -> "match.eliminated-manual";
         };
+    }
+
+    /**
+     * Quitting mid-match is permanent for that match: the player is eliminated, removed from
+     * the team, and remembered so a rejoin during the same match only spectates.
+     */
+    public void handleQuit(Player player) {
+        if (state != GameState.RUNNING) {
+            return;
+        }
+        if (teamManager.getTeam(player.getUniqueId()).isEmpty()) {
+            return;
+        }
+        eliminate(player, EliminationCause.DISCONNECT);
+        teamManager.leave(player.getUniqueId());
+        matchQuitters.add(player.getUniqueId());
+    }
+
+    /** True if this player abandoned the currently running match by disconnecting. */
+    public boolean isMatchQuitter(UUID playerId) {
+        return matchQuitters.contains(playerId);
     }
 
     /** True if the player belongs to a team but has been eliminated from the running match. */

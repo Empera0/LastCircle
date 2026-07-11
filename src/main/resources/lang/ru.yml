@@ -27,6 +27,7 @@ match:
   eliminated-wrong-color: "<player> <gray>выбыл - наступил не на тот цвет!</gray>"
   eliminated-combat: "<player> <gray>выбыл - погиб в бою!</gray>"
   eliminated-manual: "<player> <gray>выбыл!</gray>"
+  eliminated-disconnect: "<player> <gray>покинул матч!</gray>"
   team-collapsed: "<team> <gray>выбыла - её сектор обрушился!</gray>"
   no-winner: "<gray>Матч завершился без победителя.</gray>"
   wins: "<team> <gold><bold>ПОБЕЖДАЕТ В МАТЧЕ!</bold></gold>"
@@ -68,6 +69,7 @@ team:
   joined: "<green><player> присоединился к команде <team>.</green>"
   player-not-online: "<red>Игрок '<player>' не в сети.</red>"
   console-specify-player: "<red>Консоль должна указать игрока.</red>"
+  join-locked: "<red>Нельзя вступить в команду во время матча.</red>"
   colors-header: "<gray>Доступные цвета: <colors></gray>"
   deleted: "<yellow>Команда '<id>' удалена.</yellow>"
 
