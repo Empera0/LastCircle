@@ -29,6 +29,7 @@ import org.empera.circle.listener.BuildProtectionListener;
 import org.empera.circle.listener.ColorDeathListener;
 import org.empera.circle.listener.CountdownFreezeListener;
 import org.empera.circle.listener.LobbyItemListener;
+import org.empera.circle.listener.ParticipantGuardListener;
 import org.empera.circle.listener.PlayerConnectionListener;
 import org.empera.circle.listener.PlayerDeathListener;
 import org.empera.circle.scoreboard.CircleScoreboard;
@@ -93,7 +94,9 @@ public final class CircleMain extends JavaPlugin {
         getServer().getPluginManager().registerEvents(
                 new PlayerDeathListener(this, gameManager, teamManager, configManager), this);
         getServer().getPluginManager().registerEvents(
-                new CountdownFreezeListener(gameManager), this);
+                new CountdownFreezeListener(gameManager, teamManager), this);
+        getServer().getPluginManager().registerEvents(
+                new ParticipantGuardListener(gameManager, teamManager, messages), this);
         getServer().getPluginManager().registerEvents(menuManager, this);
         getServer().getPluginManager().registerEvents(chatPrompt, this);
         getServer().getPluginManager().registerEvents(
