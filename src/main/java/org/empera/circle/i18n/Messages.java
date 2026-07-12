@@ -7,6 +7,9 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -15,8 +18,12 @@ import java.util.Map;
 /**
  * Localization service. Bundled language files are copied to plugins/LastCircle/lang/ on first
  * run; the active language comes from config.yml ("language"). Message strings use MiniMessage
- * markup (e.g. {@code <green>...}) so translators control colors/formatting too. Any key
- * missing from the active language falls back to English, then to the key itself.
+ * markup (e.g. {@code <green>...}) so translators control colors/formatting too.
+ *
+ * <p>Key resolution order: the admin's on-disk file (their edits win), then the same language
+ * bundled in the jar, then bundled English, then the key itself. Reading the bundled copies
+ * straight from the jar means keys added in a plugin update resolve correctly even when the
+ * admin's on-disk files predate them - otherwise a missing key would render as its raw name.
  */
 public class Messages {
 
@@ -27,6 +34,7 @@ public class Messages {
     private final JavaPlugin plugin;
     private final MiniMessage miniMessage = MiniMessage.miniMessage();
     private YamlConfiguration active;
+    private YamlConfiguration activeBundled;
     private YamlConfiguration fallback;
     /**
      * Parsed components for placeholder-less keys - GUI menus request the same static labels
@@ -53,7 +61,7 @@ public class Messages {
                 }
             }
         }
-        fallback = YamlConfiguration.loadConfiguration(new File(dir, FALLBACK_LANGUAGE + ".yml"));
+        fallback = loadBundled(FALLBACK_LANGUAGE);
         String code = plugin.getConfig().getString("language", FALLBACK_LANGUAGE).toLowerCase(Locale.ROOT);
         File activeFile = new File(dir, code + ".yml");
         if (activeFile.exists()) {
@@ -62,12 +70,29 @@ public class Messages {
             plugin.getLogger().warning("Language '" + code + "' not found in lang/, using English.");
             active = fallback;
         }
+        activeBundled = loadBundled(code);
         plugin.getLogger().info("Language: " + code);
+    }
+
+    /** Loads a language file straight from the jar (always the current, complete version). */
+    private YamlConfiguration loadBundled(String code) {
+        InputStream in = plugin.getResource("lang/" + code + ".yml");
+        if (in == null) {
+            return new YamlConfiguration();
+        }
+        try (InputStreamReader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
+            return YamlConfiguration.loadConfiguration(reader);
+        } catch (Exception e) {
+            return new YamlConfiguration();
+        }
     }
 
     public String raw(String key) {
         String value = active.getString(key);
-        if (value == null) {
+        if (value == null && activeBundled != null) {
+            value = activeBundled.getString(key);
+        }
+        if (value == null && fallback != null) {
             value = fallback.getString(key);
         }
         return value != null ? value : key;

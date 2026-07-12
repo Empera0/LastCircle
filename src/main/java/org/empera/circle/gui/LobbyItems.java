@@ -33,8 +33,10 @@ public class LobbyItems {
     public void give(Player player) {
         removeAll(player);
         if (player.hasPermission("lastcircle.command.join")) {
+            // A banner (not a compass): compasses trigger a client-side teleport/locator action
+            // on right-click for some client + ViaVersion combinations.
             player.getInventory().setItem(TEAM_SELECTOR_SLOT, tagged(
-                    MenuItems.of(Material.COMPASS,
+                    MenuItems.of(Material.WHITE_BANNER,
                             messages.msg("items.team-selector"),
                             messages.msg("items.team-selector-lore")),
                     TEAM_SELECTOR));
