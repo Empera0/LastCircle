@@ -8,13 +8,14 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.Inventory;
 import org.empera.circle.config.ArenaConfig;
 
-import java.util.ArrayList;
-import java.util.List;
-
+/**
+ * Single-arena match control: only the configured active arena can be started here. Multiple
+ * arenas/schematics can exist, but exactly one is active (set in the Arenas menu).
+ */
 public class MatchMenu implements Menu {
 
     private static final int STATUS_SLOT = 4;
-    private static final int FIRST_ARENA_SLOT = 9;
+    private static final int START_SLOT = 13;
     private static final int STOP_SLOT = 22;
     private static final int BACK_SLOT = 0;
 
@@ -34,16 +35,6 @@ public class MatchMenu implements Menu {
         return 27;
     }
 
-    private List<ArenaConfig> readyArenas() {
-        List<ArenaConfig> ready = new ArrayList<>();
-        for (ArenaConfig arena : services.config().getArenas().values()) {
-            if (arena.isReady()) {
-                ready.add(arena);
-            }
-        }
-        return ready;
-    }
-
     @Override
     public void populate(Inventory inventory, Player viewer) {
         inventory.setItem(BACK_SLOT, MenuItems.back(services.messages()));
@@ -55,11 +46,15 @@ public class MatchMenu implements Menu {
                         Placeholder.unparsed("seconds", String.valueOf(services.game().getElapsedSeconds()))),
                 services.t("gui.match.status-teams",
                         Placeholder.unparsed("count", String.valueOf(services.teams().countTeamsWithAlivePlayers())))));
-        List<ArenaConfig> arenas = readyArenas();
-        for (int i = 0; i < arenas.size() && FIRST_ARENA_SLOT + i < STOP_SLOT - 1; i++) {
-            inventory.setItem(FIRST_ARENA_SLOT + i, MenuItems.of(Material.EMERALD,
-                    services.t("gui.match.start", Placeholder.unparsed("arena", arenas.get(i).getName())),
+        ArenaConfig active = services.config().getActiveArena();
+        if (active != null && active.isReady()) {
+            inventory.setItem(START_SLOT, MenuItems.of(Material.EMERALD,
+                    services.t("gui.match.start", Placeholder.unparsed("arena", active.getName())),
                     services.t("gui.match.start-lore")));
+        } else {
+            inventory.setItem(START_SLOT, MenuItems.of(Material.BARRIER,
+                    services.t("gui.match.no-active"),
+                    services.t("gui.match.no-active-lore")));
         }
         inventory.setItem(STOP_SLOT, MenuItems.of(Material.REDSTONE_BLOCK, services.t("gui.match.stop")));
     }
@@ -76,15 +71,17 @@ public class MatchMenu implements Menu {
             manager.refresh(player);
             return;
         }
-        List<ArenaConfig> arenas = readyArenas();
-        int index = slot - FIRST_ARENA_SLOT;
-        if (index >= 0 && index < arenas.size()) {
-            String arenaName = arenas.get(index).getName();
-            if (services.game().start(arenaName)) {
-                player.sendMessage(services.t("match.started", Placeholder.unparsed("arena", arenaName)));
+        if (slot == START_SLOT) {
+            ArenaConfig active = services.config().getActiveArena();
+            if (active == null || !active.isReady()) {
+                player.sendMessage(services.t("arena.no-active"));
+                return;
+            }
+            if (services.game().start(active.getName())) {
+                player.sendMessage(services.t("match.started", Placeholder.unparsed("arena", active.getName())));
                 player.closeInventory();
             } else {
-                player.sendMessage(services.t("match.start-failed", Placeholder.unparsed("arena", arenaName)));
+                player.sendMessage(services.t("match.start-failed", Placeholder.unparsed("arena", active.getName())));
             }
         }
     }

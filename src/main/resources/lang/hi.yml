@@ -28,6 +28,7 @@ match:
   eliminated-combat: "<player> <gray>बाहर हो गया - लड़ाई में मारा गया!</gray>"
   eliminated-manual: "<player> <gray>बाहर हो गया!</gray>"
   eliminated-disconnect: "<player> <gray>मैच छोड़ दिया!</gray>"
+  reconnected: "<player> <gray>फिर से जुड़ गया!</gray>"
   team-collapsed: "<team> <gray>बाहर - उनका हिस्सा ढह गया!</gray>"
   no-winner: "<gray>मैच बिना किसी विजेता के समाप्त हुआ।</gray>"
   wins: "<team> <gold><bold>ने मैच जीत लिया!</bold></gold>"
@@ -70,6 +71,8 @@ team:
   player-not-online: "<red>खिलाड़ी '<player>' ऑनलाइन नहीं है।</red>"
   console-specify-player: "<red>कंसोल को एक खिलाड़ी बताना होगा।</red>"
   join-locked: "<red>मैच के दौरान टीम में शामिल नहीं हो सकते।</red>"
+  join-full: "<red>यह टीम भरी हुई है।</red>"
+  join-unbalanced: "<red>पहले खाली टीमें भरें।</red>"
   colors-header: "<gray>उपलब्ध रंग: <colors></gray>"
   deleted: "<yellow>टीम '<id>' हटा दी गई।</yellow>"
 
@@ -99,8 +102,8 @@ gui:
   click-select: "<gray>चुनने के लिए क्लिक करें</gray>"
   confirm:
     title: "<dark_red>क्या आप सुनिश्चित हैं?</dark_red>"
-    yes: "<green>पुष्टि करें</green>"
-    no: "<red>रद्द करें</red>"
+    accept: "<green>पुष्टि करें</green>"
+    deny: "<red>रद्द करें</red>"
   main:
     title: "<gold><bold>LastCircle</bold></gold>"
     arenas: "<gold>एरीना</gold>"

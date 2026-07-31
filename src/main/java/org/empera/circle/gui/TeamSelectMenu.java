@@ -75,10 +75,22 @@ public class TeamSelectMenu implements Menu {
             return;
         }
         TeamConfig team = teams.get(slot);
+        switch (services.teams().canJoin(player.getUniqueId(), team.getId(), services.config().getMaxTeamSize())) {
+            case TEAM_FULL -> {
+                player.sendMessage(services.t("team.join-full"));
+                return;
+            }
+            case UNBALANCED -> {
+                player.sendMessage(services.t("team.join-unbalanced"));
+                return;
+            }
+            default -> {
+            }
+        }
         services.teams().join(player.getUniqueId(), team.getId());
         player.sendMessage(services.t("team.joined",
                 Placeholder.unparsed("player", player.getName()),
                 Placeholder.component("team", Component.text(team.getDisplayName(), team.getColor()))));
-        player.closeInventory();
+        manager.refresh(player);
     }
 }

@@ -75,6 +75,48 @@ public class TeamManager {
         }
     }
 
+    /** Reason a join is rejected, or OK if it's allowed. */
+    public enum JoinResult {
+        OK,
+        NO_SUCH_TEAM,
+        TEAM_FULL,
+        UNBALANCED
+    }
+
+    /**
+     * Balanced team filling: a team may only grow to size {@code 1 + totalMembers/threshold},
+     * where {@code threshold = teamCount/2} and {@code totalMembers} counts players already on
+     * teams (excluding the joining player). So no team reaches 2 players until threshold players
+     * have joined - they spread across empty teams first. {@code maxTeamSize} (0 = unlimited)
+     * caps it further.
+     */
+    public JoinResult canJoin(UUID playerId, String teamId, int maxTeamSize) {
+        CircleTeam target = teams.get(teamId);
+        if (target == null) {
+            return JoinResult.NO_SUCH_TEAM;
+        }
+        if (teamId.equals(playerTeams.get(playerId))) {
+            return JoinResult.OK;
+        }
+        int targetNewSize = target.getMembers().size() + 1;
+        if (maxTeamSize > 0 && targetNewSize > maxTeamSize) {
+            return JoinResult.TEAM_FULL;
+        }
+        int threshold = Math.max(1, teams.size() / 2);
+        int totalMembers = 0;
+        for (CircleTeam t : teams.values()) {
+            totalMembers += t.getMembers().size();
+        }
+        if (playerTeams.containsKey(playerId)) {
+            totalMembers -= 1; // this player leaves their current team as part of the switch
+        }
+        int allowedMaxSize = 1 + (totalMembers / threshold);
+        if (targetNewSize > allowedMaxSize) {
+            return JoinResult.UNBALANCED;
+        }
+        return JoinResult.OK;
+    }
+
     public boolean join(UUID playerId, String teamId) {
         CircleTeam team = teams.get(teamId);
         if (team == null) {

@@ -33,7 +33,7 @@ public class BarrelCommands implements SubCommand {
 
     @Override
     public String usage() {
-        return "<add [x y z]|remove <index>>";
+        return "<add|addset <x> <y> <z>|remove <index>>";
     }
 
     @Override
@@ -43,33 +43,47 @@ public class BarrelCommands implements SubCommand {
         }
         String action = args[0].toLowerCase();
         return switch (action) {
-            case "add" -> add(sender, args);
+            case "add" -> addAtLook(sender);
+            case "addset" -> addAtCoords(sender, args);
             case "remove" -> remove(sender, args);
             default -> false;
         };
     }
 
-    private boolean add(CommandSender sender, String[] args) {
+    /** Adds a barrel at the block the player is aiming at (on top of it), like placing by hand. */
+    private boolean addAtLook(CommandSender sender) {
         if (!(sender instanceof Player player)) {
             sender.sendMessage(messages.msg("general.players-only"));
             return true;
         }
-        Block barrelBlock;
-        if (args.length >= 4) {
-            try {
-                barrelBlock = player.getWorld().getBlockAt(
-                        Integer.parseInt(args[1]), Integer.parseInt(args[2]), Integer.parseInt(args[3]));
-            } catch (NumberFormatException e) {
-                return false;
-            }
-        } else {
-            // Prefer the block the player is aiming at (the barrel goes on top of it, like
-            // placing one by hand); fall back to the block they stand in if aiming at nothing.
-            Block targeted = player.getTargetBlockExact(5);
-            barrelBlock = targeted != null
-                    ? targeted.getRelative(BlockFace.UP)
-                    : player.getLocation().getBlock();
+        Block targeted = player.getTargetBlockExact(5);
+        Block barrelBlock = targeted != null
+                ? targeted.getRelative(BlockFace.UP)
+                : player.getLocation().getBlock();
+        saveBarrel(sender, barrelBlock);
+        return true;
+    }
+
+    /** Adds a barrel at explicit coordinates in the sender's world. */
+    private boolean addAtCoords(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage(messages.msg("general.players-only"));
+            return true;
         }
+        if (args.length < 4) {
+            return false;
+        }
+        try {
+            Block barrelBlock = player.getWorld().getBlockAt(
+                    Integer.parseInt(args[1]), Integer.parseInt(args[2]), Integer.parseInt(args[3]));
+            saveBarrel(sender, barrelBlock);
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+    private void saveBarrel(CommandSender sender, Block barrelBlock) {
         configManager.getBarrels().add(new LocationConfig(barrelBlock.getWorld().getName(),
                 barrelBlock.getX(), barrelBlock.getY(), barrelBlock.getZ(), 0f, 0f));
         configManager.saveBarrels();
@@ -78,7 +92,6 @@ public class BarrelCommands implements SubCommand {
                 Placeholder.unparsed("x", String.valueOf(barrelBlock.getX())),
                 Placeholder.unparsed("y", String.valueOf(barrelBlock.getY())),
                 Placeholder.unparsed("z", String.valueOf(barrelBlock.getZ()))));
-        return true;
     }
 
     private boolean remove(CommandSender sender, String[] args) {
@@ -104,7 +117,7 @@ public class BarrelCommands implements SubCommand {
     @Override
     public List<String> tabComplete(CommandSender sender, String[] args) {
         if (args.length == 1) {
-            return List.of("add", "remove");
+            return List.of("add", "addset", "remove");
         }
         return List.of();
     }

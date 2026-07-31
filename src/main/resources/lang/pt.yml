@@ -28,6 +28,7 @@ match:
   eliminated-combat: "<player> <gray>foi eliminado - morto em combate!</gray>"
   eliminated-manual: "<player> <gray>foi eliminado!</gray>"
   eliminated-disconnect: "<player> <gray>saiu da partida!</gray>"
+  reconnected: "<player> <gray>reconectou!</gray>"
   team-collapsed: "<team> <gray>está fora - sua fatia desmoronou!</gray>"
   no-winner: "<gray>A partida terminou sem vencedor.</gray>"
   wins: "<team> <gold><bold>VENCEU A PARTIDA!</bold></gold>"
@@ -70,6 +71,8 @@ team:
   player-not-online: "<red>O jogador '<player>' não está online.</red>"
   console-specify-player: "<red>O console deve especificar um jogador.</red>"
   join-locked: "<red>Você não pode entrar em uma equipe durante uma partida.</red>"
+  join-full: "<red>Esta equipe esta cheia.</red>"
+  join-unbalanced: "<red>Preencha primeiro as equipes vazias.</red>"
   colors-header: "<gray>Cores disponíveis: <colors></gray>"
   deleted: "<yellow>Equipe '<id>' excluída.</yellow>"
 
@@ -99,8 +102,8 @@ gui:
   click-select: "<gray>Clique para selecionar</gray>"
   confirm:
     title: "<dark_red>Tem certeza?</dark_red>"
-    yes: "<green>Confirmar</green>"
-    no: "<red>Cancelar</red>"
+    accept: "<green>Confirmar</green>"
+    deny: "<red>Cancelar</red>"
   main:
     title: "<gold><bold>LastCircle</bold></gold>"
     arenas: "<gold>Arenas</gold>"

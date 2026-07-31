@@ -36,8 +36,8 @@ public class ConfirmMenu implements Menu {
     @Override
     public void populate(Inventory inventory, Player viewer) {
         inventory.setItem(4, MenuItems.of(Material.PAPER, question));
-        inventory.setItem(11, MenuItems.of(Material.LIME_CONCRETE, messages.msg("gui.confirm.yes")));
-        inventory.setItem(15, MenuItems.of(Material.RED_CONCRETE, messages.msg("gui.confirm.no")));
+        inventory.setItem(11, MenuItems.of(Material.LIME_CONCRETE, messages.msg("gui.confirm.accept")));
+        inventory.setItem(15, MenuItems.of(Material.RED_CONCRETE, messages.msg("gui.confirm.deny")));
     }
 
     @Override

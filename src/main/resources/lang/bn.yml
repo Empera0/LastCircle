@@ -28,6 +28,7 @@ match:
   eliminated-combat: "<player> <gray>বাদ পড়েছে - যুদ্ধে নিহত!</gray>"
   eliminated-manual: "<player> <gray>বাদ পড়েছে!</gray>"
   eliminated-disconnect: "<player> <gray>ম্যাচ ছেড়ে চলে গেছে!</gray>"
+  reconnected: "<player> <gray>আবার যুক্ত হয়েছে!</gray>"
   team-collapsed: "<team> <gray>বাদ - তাদের অংশ ধসে পড়েছে!</gray>"
   no-winner: "<gray>ম্যাচ কোনো বিজয়ী ছাড়াই শেষ হয়েছে।</gray>"
   wins: "<team> <gold><bold>ম্যাচ জিতেছে!</bold></gold>"
@@ -70,6 +71,8 @@ team:
   player-not-online: "<red>খেলোয়াড় '<player>' অনলাইনে নেই।</red>"
   console-specify-player: "<red>কনসোলকে একজন খেলোয়াড় উল্লেখ করতে হবে।</red>"
   join-locked: "<red>ম্যাচ চলাকালীন দলে যোগ দেওয়া যাবে না।</red>"
+  join-full: "<red>এই দল পূর্ণ।</red>"
+  join-unbalanced: "<red>আগে খালি দল পূরণ করুন।</red>"
   colors-header: "<gray>উপলব্ধ রঙ: <colors></gray>"
   deleted: "<yellow>দল '<id>' মুছে ফেলা হয়েছে।</yellow>"
 
@@ -99,8 +102,8 @@ gui:
   click-select: "<gray>নির্বাচন করতে ক্লিক করুন</gray>"
   confirm:
     title: "<dark_red>আপনি কি নিশ্চিত?</dark_red>"
-    yes: "<green>নিশ্চিত করুন</green>"
-    no: "<red>বাতিল</red>"
+    accept: "<green>নিশ্চিত করুন</green>"
+    deny: "<red>বাতিল</red>"
   main:
     title: "<gold><bold>LastCircle</bold></gold>"
     arenas: "<gold>এরিনা</gold>"

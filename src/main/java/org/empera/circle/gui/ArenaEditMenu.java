@@ -63,6 +63,10 @@ public class ArenaEditMenu implements Menu {
                         Placeholder.unparsed("initial", String.format("%.0f", border.initialSize())),
                         Placeholder.unparsed("final", String.format("%.0f", border.finalSize()))),
                 services.t("gui.arena.border-center-lore")));
+        boolean isActive = arenaName.equals(services.config().getActiveArenaName());
+        inventory.setItem(18, MenuItems.of(isActive ? Material.NETHER_STAR : Material.EMERALD,
+                services.t("gui.arena.set-active"),
+                isActive ? services.t("gui.arena.is-active") : services.t("gui.click-select")));
         inventory.setItem(22, MenuItems.of(Material.BARRIER, services.t("gui.arena.delete")));
     }
 
@@ -86,6 +90,11 @@ public class ArenaEditMenu implements Menu {
                 manager.refresh(player);
             }
             case 12 -> manager.open(player, new SchematicPickerMenu(services, arenaName));
+            case 18 -> {
+                services.config().setActiveArenaName(arenaName);
+                player.sendMessage(services.t("arena.set-active", Placeholder.unparsed("name", arenaName)));
+                manager.refresh(player);
+            }
             case 14 -> {
                 try {
                     services.arenas().pasteArena(arena);

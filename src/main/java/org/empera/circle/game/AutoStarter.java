@@ -58,13 +58,8 @@ public class AutoStarter {
     }
 
     private String arenaName() {
-        String configured = plugin.getConfig().getString("auto-start.arena", "");
-        if (configured != null && !configured.isBlank()) {
-            return configured;
-        }
-        return configManager.getArenas().size() == 1
-                ? configManager.getArenas().keySet().iterator().next()
-                : null;
+        org.empera.circle.config.ArenaConfig active = configManager.getActiveArena();
+        return active != null && active.isReady() ? active.getName() : null;
     }
 
     private int eligibleTeams() {

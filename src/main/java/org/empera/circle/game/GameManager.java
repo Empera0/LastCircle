@@ -57,6 +57,8 @@ public class GameManager {
     private BukkitTask finishTask;
     /** Players who disconnected out of the running match - they may only spectate on rejoin. */
     private final java.util.Set<UUID> matchQuitters = new java.util.HashSet<>();
+    /** Disconnected players still within the rejoin grace window, mapped to their expiry task. */
+    private final java.util.Map<UUID, BukkitTask> gracePending = new java.util.HashMap<>();
     private Runnable onMatchStart = () -> {
     };
     private Runnable onMatchStop = () -> {
@@ -120,11 +122,38 @@ public class GameManager {
             return false;
         }
         matchQuitters.clear();
+        clearGracePending();
         teamManager.resetForNewMatch();
+        collapseEmptyTeams();
         teleportTeamsToSpawns();
         beginCountdown();
         onMatchStart.run();
         return true;
+    }
+
+    /**
+     * Teams with no online members at match start have their color blocks turned to bedrock
+     * right away, so their slice is neutral walkable ground and never a lethal color for the
+     * players who are actually in the match. Silent (no broadcast) - nobody's on those teams.
+     */
+    private void collapseEmptyTeams() {
+        if (activeArena == null) {
+            return;
+        }
+        for (CircleTeam team : teamManager.getTeams().values()) {
+            if (team.hasOnlineMember()) {
+                continue;
+            }
+            TeamConfig config = configManager.getTeams().get(team.getId());
+            if (config == null || config.getColorBlocks().isEmpty()) {
+                continue;
+            }
+            try {
+                arenaManager.collapseTeamBlocks(activeArena, config.getColorBlocks());
+            } catch (RuntimeException e) {
+                plugin.getLogger().log(Level.SEVERE, "Failed to collapse empty team '" + team.getId() + "'", e);
+            }
+        }
     }
 
     private void beginCountdown() {
@@ -193,6 +222,7 @@ public class GameManager {
             lobbyService.sendToLobby(online);
         }
         matchQuitters.clear();
+        clearGracePending();
         if (activeArena != null) {
             try {
                 arenaManager.pasteArena(activeArena);
@@ -301,19 +331,83 @@ public class GameManager {
     }
 
     /**
-     * Quitting mid-match is permanent for that match: the player is eliminated, removed from
-     * the team, and remembered so a rejoin during the same match only spectates.
+     * Handles a mid-match disconnect. With rejoin disabled it's an instant permanent
+     * elimination. With rejoin enabled the player keeps their team/alive status for a grace
+     * window; if they don't return in time they're eliminated then. Their team still counts as
+     * contending while the window is open (see {@link #teamStillContending}).
      */
     public void handleQuit(Player player) {
         if (state != GameState.RUNNING) {
             return;
         }
-        if (teamManager.getTeam(player.getUniqueId()).isEmpty()) {
+        CircleTeam team = teamManager.getTeamOrNull(player.getUniqueId());
+        if (team == null || !team.isAlive(player.getUniqueId())) {
             return;
         }
-        eliminate(player, EliminationCause.DISCONNECT);
-        teamManager.leave(player.getUniqueId());
-        matchQuitters.add(player.getUniqueId());
+        UUID id = player.getUniqueId();
+        if (!configManager.isRejoinEnabled()) {
+            eliminate(player, EliminationCause.DISCONNECT);
+            teamManager.leave(id);
+            matchQuitters.add(id);
+            return;
+        }
+        String name = player.getName();
+        cancelGrace(id);
+        BukkitTask task = Bukkit.getScheduler().runTaskLater(plugin,
+                () -> eliminateDisconnected(id, name), 20L * configManager.getRejoinGraceSeconds());
+        gracePending.put(id, task);
+    }
+
+    /** Grace window expired without a return - eliminate the still-offline player for real. */
+    private void eliminateDisconnected(UUID id, String name) {
+        gracePending.remove(id);
+        if (state != GameState.RUNNING) {
+            return;
+        }
+        CircleTeam team = teamManager.getTeamOrNull(id);
+        if (team == null || !team.isAlive(id)) {
+            return;
+        }
+        team.eliminate(id);
+        teamManager.leave(id);
+        matchQuitters.add(id);
+        Bukkit.broadcast(messages.msg("match.eliminated-disconnect", Placeholder.component("player",
+                Component.text(name, team.getColor(), TextDecoration.BOLD))));
+        if (team.getAliveCount() == 0) {
+            collapseSlice(team);
+        }
+        checkWinCondition();
+    }
+
+    /** Player returned within the grace window - cancel the elimination and resume them. */
+    public boolean handleRejoin(Player player) {
+        BukkitTask task = gracePending.remove(player.getUniqueId());
+        if (task == null) {
+            return false;
+        }
+        task.cancel();
+        player.setGameMode(GameMode.SURVIVAL);
+        CircleTeam team = teamManager.getTeamOrNull(player.getUniqueId());
+        NamedTextColor color = team != null ? team.getColor() : NamedTextColor.WHITE;
+        Bukkit.broadcast(messages.msg("match.reconnected", Placeholder.component("player",
+                Component.text(player.getName(), color, TextDecoration.BOLD))));
+        return true;
+    }
+
+    public boolean isGracePending(UUID playerId) {
+        return gracePending.containsKey(playerId);
+    }
+
+    private void cancelGrace(UUID id) {
+        BukkitTask task = gracePending.remove(id);
+        if (task != null) {
+            task.cancel();
+        }
+    }
+
+    private void clearGracePending() {
+        gracePending.values().forEach(BukkitTask::cancel);
+        gracePending.clear();
     }
 
     /** True if this player abandoned the currently running match by disconnecting. */
@@ -337,7 +431,7 @@ public class GameManager {
             return;
         }
         List<CircleTeam> contenders = teamManager.getTeams().values().stream()
-                .filter(t -> t.getOnlineAliveCount() > 0)
+                .filter(this::teamStillContending)
                 .toList();
         if (contenders.size() > 1) {
             return;
@@ -361,6 +455,19 @@ public class GameManager {
                 finishMatch();
             }
         }, delayTicks);
+    }
+
+    /** A team is still in the match if it has an alive member who is online or within grace. */
+    private boolean teamStillContending(CircleTeam team) {
+        for (UUID member : team.getMembers()) {
+            if (!team.isAlive(member)) {
+                continue;
+            }
+            if (Bukkit.getPlayer(member) != null || gracePending.containsKey(member)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void celebrateWinner(CircleTeam winner) {

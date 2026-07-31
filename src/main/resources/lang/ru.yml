@@ -28,6 +28,7 @@ match:
   eliminated-combat: "<player> <gray>выбыл - погиб в бою!</gray>"
   eliminated-manual: "<player> <gray>выбыл!</gray>"
   eliminated-disconnect: "<player> <gray>покинул матч!</gray>"
+  reconnected: "<player> <gray>вернулся!</gray>"
   team-collapsed: "<team> <gray>выбыла - её сектор обрушился!</gray>"
   no-winner: "<gray>Матч завершился без победителя.</gray>"
   wins: "<team> <gold><bold>ПОБЕЖДАЕТ В МАТЧЕ!</bold></gold>"
@@ -70,6 +71,8 @@ team:
   player-not-online: "<red>Игрок '<player>' не в сети.</red>"
   console-specify-player: "<red>Консоль должна указать игрока.</red>"
   join-locked: "<red>Нельзя вступить в команду во время матча.</red>"
+  join-full: "<red>Эта команда заполнена.</red>"
+  join-unbalanced: "<red>Сначала заполните пустые команды.</red>"
   colors-header: "<gray>Доступные цвета: <colors></gray>"
   deleted: "<yellow>Команда '<id>' удалена.</yellow>"
 
@@ -99,8 +102,8 @@ gui:
   click-select: "<gray>Нажмите для выбора</gray>"
   confirm:
     title: "<dark_red>Вы уверены?</dark_red>"
-    yes: "<green>Подтвердить</green>"
-    no: "<red>Отмена</red>"
+    accept: "<green>Подтвердить</green>"
+    deny: "<red>Отмена</red>"
   main:
     title: "<gold><bold>LastCircle</bold></gold>"
     arenas: "<gold>Арены</gold>"

@@ -11,12 +11,26 @@ items-per-barrel: 4
 # Maç bittikten kaç saniye sonra herkes lobiye ışınlanıp arena resetlenir.
 post-match-delay-seconds: 10
 
+# Bir takıma katılabilecek maksimum oyuncu sayısı (0 = sınırsız).
+# Ayrıca takımlar dengeli dolar: takım sayısı / 2 kadar oyuncu katılmadan
+# hiçbir takım 2 kişiye çıkamaz (önce boş takımlar dolar).
+max-team-size: 0
+
+# Maçın başlatılacağı tek aktif arena. GUI'den "Aktif arena yap" ile veya
+# /circle arena setactive <isim> ile seçilir.
+active-arena: ""
+
+# Maçtan düşen oyuncunun geri dönebilmesi.
+# enabled: false ise düşen oyuncu anında elenir (geri dönemez, izleyebilir).
+# enabled: true ise grace-seconds içinde geri dönerse maça kaldığı yerden devam eder.
+rejoin:
+  enabled: true
+  grace-seconds: 20
+
 # Otomatik maç başlatma: WAITING durumunda yeterli takım online olduğunda geri sayımla başlar.
 auto-start:
   enabled: true
   min-teams: 2
   delay-seconds: 30
-  # Boş bırakılırsa tek arena varsa o kullanılır.
-  arena: ""
 
 # Lobi konumu /circle lobby set ile buraya yazılır.

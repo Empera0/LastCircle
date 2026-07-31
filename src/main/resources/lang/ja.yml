@@ -28,6 +28,7 @@ match:
   eliminated-combat: "<player> <gray>が脱落しました - 戦闘で倒されました！</gray>"
   eliminated-manual: "<player> <gray>が脱落しました！</gray>"
   eliminated-disconnect: "<player> <gray>が試合から退出しました！</gray>"
+  reconnected: "<player> <gray>が再接続しました！</gray>"
   team-collapsed: "<team> <gray>が全滅 - そのエリアが崩壊しました！</gray>"
   no-winner: "<gray>勝者なしで試合が終了しました。</gray>"
   wins: "<team> <gold><bold>の勝利！</bold></gold>"
@@ -70,6 +71,8 @@ team:
   player-not-online: "<red>プレイヤー「<player>」はオンラインではありません。</red>"
   console-specify-player: "<red>コンソールはプレイヤーを指定する必要があります。</red>"
   join-locked: "<red>試合中はチームに参加できません。</red>"
+  join-full: "<red>このチームは満員です。</red>"
+  join-unbalanced: "<red>先に空きチームを埋めてください。</red>"
   colors-header: "<gray>使用可能な色：<colors></gray>"
   deleted: "<yellow>チーム「<id>」を削除しました。</yellow>"
 
@@ -99,8 +102,8 @@ gui:
   click-select: "<gray>クリックで選択</gray>"
   confirm:
     title: "<dark_red>本当によろしいですか？</dark_red>"
-    yes: "<green>確認</green>"
-    no: "<red>キャンセル</red>"
+    accept: "<green>確認</green>"
+    deny: "<red>キャンセル</red>"
   main:
     title: "<gold><bold>LastCircle</bold></gold>"
     arenas: "<gold>アリーナ</gold>"

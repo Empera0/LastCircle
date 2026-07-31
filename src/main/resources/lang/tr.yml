@@ -28,6 +28,7 @@ match:
   eliminated-combat: "<player> <gray>elendi - öldürüldü!</gray>"
   eliminated-manual: "<player> <gray>elendi!</gray>"
   eliminated-disconnect: "<player> <gray>maçtan ayrıldı!</gray>"
+  reconnected: "<player> <gray>geri döndü!</gray>"
   team-collapsed: "<team> <gray>elendi - dilimleri çöktü!</gray>"
   no-winner: "<gray>Maç kazanansız bitti.</gray>"
   wins: "<team> <gold><bold>MAÇI KAZANDI!</bold></gold>"
@@ -56,6 +57,8 @@ arena:
   pasted: "<green>Arena '<name>' yapıştırıldı.</green>"
   paste-failed: "<red>Arena yapıştırılamadı: <error></red>"
   deleted: "<yellow>Arena '<name>' silindi.</yellow>"
+  set-active: "<green>'<name>' artık aktif arena.</green>"
+  no-active: "<red>Aktif arena seçilmedi. GUI'den veya /circle arena setactive <name> ile seç.</red>"
 
 team:
   created: "<green>Takım '<team>' oluşturuldu.</green>"
@@ -70,6 +73,8 @@ team:
   player-not-online: "<red>'<player>' oyuncusu çevrimiçi değil.</red>"
   console-specify-player: "<red>Konsol bir oyuncu belirtmeli.</red>"
   join-locked: "<red>Maç devam ederken takıma katılamazsın.</red>"
+  join-full: "<red>Bu takım dolu.</red>"
+  join-unbalanced: "<red>Önce boş takımlar dolmalı - takımlar dengeli dolar.</red>"
   colors-header: "<gray>Kullanılabilir renkler: <colors></gray>"
   deleted: "<yellow>Takım '<id>' silindi.</yellow>"
 
@@ -99,8 +104,8 @@ gui:
   click-select: "<gray>Seçmek için tıkla</gray>"
   confirm:
     title: "<dark_red>Emin misin?</dark_red>"
-    yes: "<green>Onayla</green>"
-    no: "<red>Vazgeç</red>"
+    accept: "<green>Onayla</green>"
+    deny: "<red>Vazgeç</red>"
   main:
     title: "<gold><bold>LastCircle</bold></gold>"
     arenas: "<gold>Arenalar</gold>"
@@ -149,6 +154,8 @@ gui:
     schematic-none: "<red>Şema dosyası yok</red>"
     schematic-none-lore: "<gray>plugins/LastCircle/schematics/ içine .schem koy</gray>"
     schematic-selected: "<green>Şema seçildi: <file></green>"
+    set-active: "<aqua>Bunu aktif arena yap</aqua>"
+    is-active: "<green>✔ aktif arena</green>"
   team:
     list-title: "<aqua>Takımlar</aqua>"
     new: "<green>Yeni Takım</green>"

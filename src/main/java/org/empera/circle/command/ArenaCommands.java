@@ -36,7 +36,7 @@ public class ArenaCommands implements SubCommand {
 
     @Override
     public String usage() {
-        return "<create|setschematic|setorigin|setborder|paste|reset> <name> ...";
+        return "<create|setschematic|setorigin|setborder|setactive|paste|reset> <name> ...";
     }
 
     @Override
@@ -51,9 +51,20 @@ public class ArenaCommands implements SubCommand {
             case "setschematic" -> setSchematic(sender, name, args);
             case "setorigin" -> setOrigin(sender, name, args);
             case "setborder" -> setBorder(sender, name, args);
+            case "setactive" -> setActive(sender, name);
             case "paste", "reset" -> paste(sender, name);
             default -> false;
         };
+    }
+
+    private boolean setActive(CommandSender sender, String name) {
+        if (!configManager.getArenas().containsKey(name)) {
+            sender.sendMessage(messages.msg("arena.not-found", Placeholder.unparsed("name", name)));
+            return true;
+        }
+        configManager.setActiveArenaName(name);
+        sender.sendMessage(messages.msg("arena.set-active", Placeholder.unparsed("name", name)));
+        return true;
     }
 
     private boolean create(CommandSender sender, String name) {
@@ -164,7 +175,7 @@ public class ArenaCommands implements SubCommand {
     @Override
     public List<String> tabComplete(CommandSender sender, String[] args) {
         if (args.length == 1) {
-            return List.of("create", "setschematic", "setorigin", "setborder", "paste", "reset");
+            return List.of("create", "setschematic", "setorigin", "setborder", "setactive", "paste", "reset");
         }
         if (args.length == 2) {
             return List.copyOf(configManager.getArenas().keySet());

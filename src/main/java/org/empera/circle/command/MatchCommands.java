@@ -49,9 +49,10 @@ public class MatchCommands implements SubCommand {
             sender.sendMessage(messages.msg("match.stopped"));
             return true;
         }
-        String arenaName = args.length >= 1 ? args[0] : soleArenaName();
-        if (arenaName == null) {
-            sender.sendMessage(messages.msg("match.specify-arena"));
+        // No arg = the configured active arena. An explicit arg still works (admin override).
+        String arenaName = args.length >= 1 ? args[0] : configManager.getActiveArenaName();
+        if (arenaName == null || arenaName.isBlank()) {
+            sender.sendMessage(messages.msg("arena.no-active"));
             return true;
         }
         if (gameManager.start(arenaName)) {
@@ -60,12 +61,6 @@ public class MatchCommands implements SubCommand {
             sender.sendMessage(messages.msg("match.start-failed", Placeholder.unparsed("arena", arenaName)));
         }
         return true;
-    }
-
-    private String soleArenaName() {
-        return configManager.getArenas().size() == 1
-                ? configManager.getArenas().keySet().iterator().next()
-                : null;
     }
 
     @Override

@@ -44,6 +44,35 @@ public class ConfigManager {
         return lootTiers;
     }
 
+    // ---- config.yml accessors ----
+
+    public int getMaxTeamSize() {
+        return plugin.getConfig().getInt("max-team-size", 0);
+    }
+
+    public String getActiveArenaName() {
+        return plugin.getConfig().getString("active-arena", "");
+    }
+
+    public void setActiveArenaName(String name) {
+        plugin.getConfig().set("active-arena", name);
+        plugin.saveConfig();
+    }
+
+    /** The single active arena, or null if none set / it doesn't exist. */
+    public ArenaConfig getActiveArena() {
+        String name = getActiveArenaName();
+        return name == null || name.isBlank() ? null : arenas.get(name);
+    }
+
+    public boolean isRejoinEnabled() {
+        return plugin.getConfig().getBoolean("rejoin.enabled", true);
+    }
+
+    public int getRejoinGraceSeconds() {
+        return Math.max(1, plugin.getConfig().getInt("rejoin.grace-seconds", 20));
+    }
+
     public void loadAll() {
         plugin.getDataFolder().mkdirs();
         loadArenas();
@@ -195,13 +224,13 @@ public class ConfigManager {
         YamlConfiguration yaml = new YamlConfiguration();
         List<Map<String, Object>> raw = new ArrayList<>();
         for (LocationConfig location : barrels) {
+            // Barrels are block positions - yaw/pitch (player facing) are meaningless here,
+            // so only the block coordinates are stored.
             Map<String, Object> map = new LinkedHashMap<>();
             map.put("world", location.world());
-            map.put("x", location.x());
-            map.put("y", location.y());
-            map.put("z", location.z());
-            map.put("yaw", location.yaw());
-            map.put("pitch", location.pitch());
+            map.put("x", (int) location.x());
+            map.put("y", (int) location.y());
+            map.put("z", (int) location.z());
             raw.add(map);
         }
         yaml.set("barrels", raw);

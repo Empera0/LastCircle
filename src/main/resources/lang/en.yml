@@ -28,6 +28,7 @@ match:
   eliminated-combat: "<player> <gray>was eliminated - slain in combat!</gray>"
   eliminated-manual: "<player> <gray>was eliminated!</gray>"
   eliminated-disconnect: "<player> <gray>left the match!</gray>"
+  reconnected: "<player> <gray>reconnected!</gray>"
   team-collapsed: "<team> <gray>is out - their slice has collapsed!</gray>"
   no-winner: "<gray>The match ended with no winner.</gray>"
   wins: "<team> <gold><bold>WINS THE MATCH!</bold></gold>"
@@ -56,6 +57,8 @@ arena:
   pasted: "<green>Arena '<name>' pasted.</green>"
   paste-failed: "<red>Failed to paste arena: <error></red>"
   deleted: "<yellow>Arena '<name>' deleted.</yellow>"
+  set-active: "<green>'<name>' is now the active arena.</green>"
+  no-active: "<red>No active arena selected. Pick one in the GUI or with /circle arena setactive <name>.</red>"
 
 team:
   created: "<green>Team '<team>' created.</green>"
@@ -70,6 +73,8 @@ team:
   player-not-online: "<red>Player '<player>' is not online.</red>"
   console-specify-player: "<red>Console must specify a player.</red>"
   join-locked: "<red>You can't join a team while a match is running.</red>"
+  join-full: "<red>This team is full.</red>"
+  join-unbalanced: "<red>Fill the empty teams first - teams fill evenly.</red>"
   colors-header: "<gray>Available colors: <colors></gray>"
   deleted: "<yellow>Team '<id>' deleted.</yellow>"
 
@@ -99,8 +104,8 @@ gui:
   click-select: "<gray>Click to select</gray>"
   confirm:
     title: "<dark_red>Are you sure?</dark_red>"
-    yes: "<green>Confirm</green>"
-    no: "<red>Cancel</red>"
+    accept: "<green>Confirm</green>"
+    deny: "<red>Cancel</red>"
   main:
     title: "<gold><bold>LastCircle</bold></gold>"
     arenas: "<gold>Arenas</gold>"
@@ -149,6 +154,8 @@ gui:
     schematic-none: "<red>No schematic files</red>"
     schematic-none-lore: "<gray>Put .schem files under plugins/LastCircle/schematics/</gray>"
     schematic-selected: "<green>Schematic selected: <file></green>"
+    set-active: "<aqua>Make this the active arena</aqua>"
+    is-active: "<green>✔ active arena</green>"
   team:
     list-title: "<aqua>Teams</aqua>"
     new: "<green>New Team</green>"
@@ -192,6 +199,8 @@ gui:
     start: "<green>Start: <arena></green>"
     start-lore: "<gray>Starts a match on this arena</gray>"
     stop: "<red>Stop the match</red>"
+    no-active: "<red>No active arena</red>"
+    no-active-lore: "<gray>Pick one from the Arenas menu first</gray>"
   kit:
     title: "<light_purple>Kits</light_purple>"
     active: "<gray>✔ active kit</gray>"

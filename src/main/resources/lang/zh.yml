@@ -28,6 +28,7 @@ match:
   eliminated-combat: "<player> <gray>被淘汰了 - 战斗中阵亡！</gray>"
   eliminated-manual: "<player> <gray>被淘汰了！</gray>"
   eliminated-disconnect: "<player> <gray>离开了比赛！</gray>"
+  reconnected: "<player> <gray>重新连接了！</gray>"
   team-collapsed: "<team> <gray>出局了 - 他们的区域已坍塌！</gray>"
   no-winner: "<gray>比赛结束，没有胜者。</gray>"
   wins: "<team> <gold><bold>赢得了比赛！</bold></gold>"
@@ -70,6 +71,8 @@ team:
   player-not-online: "<red>玩家 '<player>' 不在线。</red>"
   console-specify-player: "<red>控制台必须指定一名玩家。</red>"
   join-locked: "<red>比赛进行中无法加入队伍。</red>"
+  join-full: "<red>该队伍已满。</red>"
+  join-unbalanced: "<red>请先填满空队伍。</red>"
   colors-header: "<gray>可用颜色：<colors></gray>"
   deleted: "<yellow>队伍 '<id>' 已删除。</yellow>"
 
@@ -99,8 +102,8 @@ gui:
   click-select: "<gray>点击选择</gray>"
   confirm:
     title: "<dark_red>确定吗？</dark_red>"
-    yes: "<green>确认</green>"
-    no: "<red>取消</red>"
+    accept: "<green>确认</green>"
+    deny: "<red>取消</red>"
   main:
     title: "<gold><bold>LastCircle</bold></gold>"
     arenas: "<gold>竞技场</gold>"

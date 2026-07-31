@@ -28,6 +28,7 @@ match:
   eliminated-combat: "<player> <gray>탈락 - 전투에서 쓰러졌습니다!</gray>"
   eliminated-manual: "<player> <gray>탈락!</gray>"
   eliminated-disconnect: "<player> <gray>경기에서 나갔습니다!</gray>"
+  reconnected: "<player> <gray>재접속했습니다!</gray>"
   team-collapsed: "<team> <gray>전멸 - 그들의 구역이 무너졌습니다!</gray>"
   no-winner: "<gray>승자 없이 경기가 종료되었습니다.</gray>"
   wins: "<team> <gold><bold>승리!</bold></gold>"
@@ -70,6 +71,8 @@ team:
   player-not-online: "<red>플레이어 '<player>'은(는) 온라인이 아닙니다.</red>"
   console-specify-player: "<red>콘솔은 플레이어를 지정해야 합니다.</red>"
   join-locked: "<red>경기 중에는 팀에 참가할 수 없습니다.</red>"
+  join-full: "<red>이 팀은 가득 찼습니다.</red>"
+  join-unbalanced: "<red>빈 팀부터 채워야 합니다.</red>"
   colors-header: "<gray>사용 가능한 색: <colors></gray>"
   deleted: "<yellow>팀 '<id>'이(가) 삭제되었습니다.</yellow>"
 
@@ -99,8 +102,8 @@ gui:
   click-select: "<gray>클릭하여 선택</gray>"
   confirm:
     title: "<dark_red>확실합니까?</dark_red>"
-    yes: "<green>확인</green>"
-    no: "<red>취소</red>"
+    accept: "<green>확인</green>"
+    deny: "<red>취소</red>"
   main:
     title: "<gold><bold>LastCircle</bold></gold>"
     arenas: "<gold>아레나</gold>"

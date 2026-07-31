@@ -37,12 +37,16 @@ public class PlayerConnectionListener implements Listener {
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
         scoreboard.apply(player);
-        if (gameManager.getState() == GameState.RUNNING
-                && gameManager.isMatchQuitter(player.getUniqueId())) {
-            // Left the running match by disconnecting: no way back in, spectate only.
-            // They log back in at their old arena position, so spectator mode in place works.
-            player.setGameMode(GameMode.SPECTATOR);
-            return;
+        if (gameManager.getState() == GameState.RUNNING) {
+            // Returned within the rejoin grace window: resume in the match, don't send to lobby.
+            if (gameManager.handleRejoin(player)) {
+                return;
+            }
+            // Left the match for good (grace off, or window expired): spectate only.
+            if (gameManager.isMatchQuitter(player.getUniqueId())) {
+                player.setGameMode(GameMode.SPECTATOR);
+                return;
+            }
         }
         // Everyone else (fresh joins from the hub, or joins outside a running match) lands in
         // the lobby with the selector items. The direct give() covers the lobby-not-set case;

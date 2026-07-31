@@ -88,9 +88,19 @@ public class CircleScoreboard {
         GameState state = gameManager.getState();
         objective.displayName(Component.text("LastCircle", NamedTextColor.GOLD, TextDecoration.BOLD)
                 .append(Component.text(" (" + statusText(state) + ")", NamedTextColor.GRAY)));
-        boolean showAlive = state == GameState.RUNNING || state == GameState.STARTING;
+        // During a match, show alive counts and drop teams that are out (0 alive). Outside a
+        // match, show online member counts and drop empty teams. This makes eliminated/empty
+        // teams disappear from the sidebar exactly as the arena slice collapses to bedrock.
+        boolean running = state == GameState.RUNNING || state == GameState.STARTING;
         for (CircleTeam circleTeam : teamManager.getTeams().values()) {
             String entry = entryFor(circleTeam.getId());
+            int score = running ? circleTeam.getAliveCount() : circleTeam.getOnlineMemberCount();
+            if (score <= 0) {
+                if (lastScores.remove(entry) != null) {
+                    scoreboard.resetScores(entry);
+                }
+                continue;
+            }
             Team weTeam = scoreboard.getTeam(circleTeam.getId());
             if (weTeam == null) {
                 weTeam = scoreboard.registerNewTeam(circleTeam.getId());
@@ -98,7 +108,6 @@ public class CircleScoreboard {
             }
             weTeam.color(circleTeam.getColor());
             weTeam.prefix(Component.text(circleTeam.getDisplayName() + " ", circleTeam.getColor()));
-            int score = showAlive ? circleTeam.getAliveCount() : circleTeam.getOnlineMemberCount();
             Integer previous = lastScores.put(entry, score);
             if (previous == null || previous != score) {
                 objective.getScore(entry).setScore(score);

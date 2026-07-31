@@ -250,6 +250,18 @@ public class TeamCommands implements SubCommand {
             sender.sendMessage(messages.msg("team.console-specify-player"));
             return true;
         }
+        switch (teamManager.canJoin(target.getUniqueId(), id, configManager.getMaxTeamSize())) {
+            case TEAM_FULL -> {
+                sender.sendMessage(messages.msg("team.join-full"));
+                return true;
+            }
+            case UNBALANCED -> {
+                sender.sendMessage(messages.msg("team.join-unbalanced"));
+                return true;
+            }
+            default -> {
+            }
+        }
         teamManager.join(target.getUniqueId(), id);
         sender.sendMessage(messages.msg("team.joined",
                 Placeholder.unparsed("player", target.getName()),
