@@ -42,6 +42,7 @@ public class BarrelSpawner {
 
     public void start() {
         stop();
+        placeEmptyBarrels();
         long periodTicks = 20L * Math.max(5, plugin.getConfig().getInt("barrel-interval-seconds", 60));
         task = Bukkit.getScheduler().runTaskTimer(plugin, this::spawnBarrels, periodTicks, periodTicks);
     }
@@ -50,6 +51,31 @@ public class BarrelSpawner {
         if (task != null) {
             task.cancel();
             task = null;
+        }
+        clearBarrels();
+    }
+
+    /** Match start: every barrel location gets a fresh empty barrel (loot arrives on the timer). */
+    private void placeEmptyBarrels() {
+        for (LocationConfig locationConfig : configManager.getBarrels()) {
+            Block block = locationConfig.toBukkit().getBlock();
+            block.setType(Material.BARREL);
+            if (block.getState(false) instanceof Barrel barrel) {
+                barrel.getInventory().clear();
+            }
+        }
+    }
+
+    /** Match end: remove the barrels entirely so no loot lingers into the next round. */
+    private void clearBarrels() {
+        for (LocationConfig locationConfig : configManager.getBarrels()) {
+            Block block = locationConfig.toBukkit().getBlock();
+            if (block.getType() == Material.BARREL) {
+                if (block.getState(false) instanceof Barrel barrel) {
+                    barrel.getInventory().clear();
+                }
+                block.setType(Material.AIR);
+            }
         }
     }
 
