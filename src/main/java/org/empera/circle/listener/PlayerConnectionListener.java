@@ -37,30 +37,31 @@ public class PlayerConnectionListener implements Listener {
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
         scoreboard.apply(player);
-        if (gameManager.getState() == GameState.RUNNING) {
-            // Returned within the rejoin grace window: resume in the match, don't send to lobby.
-            if (gameManager.handleRejoin(player)) {
+        GameState state = gameManager.getState();
+        if (state == GameState.RUNNING || state == GameState.STARTING) {
+            // Returned while still an alive participant (within the rejoin window): resume.
+            if (gameManager.resumeParticipant(player)) {
                 return;
             }
-            // Left the match for good (grace off, or window expired): spectate only.
-            if (gameManager.isMatchQuitter(player.getUniqueId())) {
+            // Was in the match but is now out (window closed, or grace off): spectate only.
+            if (gameManager.isMatchQuitter(player.getUniqueId()) || gameManager.isEliminated(player)) {
                 player.setGameMode(GameMode.SPECTATOR);
                 return;
             }
         }
-        // Everyone else (fresh joins from the hub, or joins outside a running match) lands in
-        // the lobby with the selector items. The direct give() covers the lobby-not-set case;
-        // it is idempotent with the one sendToLobby triggers.
+        // Everyone else (fresh joins from the hub, or joins outside a match) lands in the lobby
+        // with the selector items. give() covers the lobby-not-set case; it is idempotent with
+        // the one sendToLobby triggers.
         lobbyService.sendToLobby(player);
         lobbyItems.give(player);
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        if (gameManager.getState() == GameState.RUNNING) {
-            // Quitting a running match is final: eliminated, dropped from the team, and marked
-            // so a rejoin only spectates. The extra next-tick win check covers edge cases once
-            // the quitting player no longer counts as online.
+        GameState state = gameManager.getState();
+        if (state == GameState.RUNNING || state == GameState.STARTING) {
+            // Countdown or match disconnect: kept during the rejoin window, eliminated after.
+            // The next-tick win check covers the case where the quit empties the last team.
             gameManager.handleQuit(event.getPlayer());
             plugin.getServer().getScheduler().runTask(plugin, gameManager::checkWinCondition);
             return;

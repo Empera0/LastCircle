@@ -20,9 +20,10 @@ max-team-size: 0
 # /circle arena setactive <isim> ile seçilir.
 active-arena: ""
 
-# Maçtan düşen oyuncunun geri dönebilmesi.
-# enabled: false ise düşen oyuncu anında elenir (geri dönemez, izleyebilir).
-# enabled: true ise grace-seconds içinde geri dönerse maça kaldığı yerden devam eder.
+# Maça yeniden katılma penceresi. Pencere maç başından itibaren (geri sayım + ilk
+# grace-seconds) tek bir aralıktır: bu süre içinde düşen oyuncular geri dönüp maça
+# devam edebilir. Süre dolduktan sonra düşen oyuncu elenir (yalnızca izleyebilir).
+# enabled: false ise pencere yok - düşen oyuncu anında elenir.
 rejoin:
   enabled: true
   grace-seconds: 20
